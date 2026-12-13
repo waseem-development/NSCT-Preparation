@@ -1439,6 +1439,207 @@ JOIN department d USING (department_id) JOIN course c USING (course_id);</code><
         </details>
       </section>
 
+      <section class="chap" id="c8-5" data-title="8.4 Harder Problems: Keys, Minimal Cover, 3NF Synthesis">
+        <h3>8.4 Harder Problems: Keys, Minimal Cover, 3NF Synthesis</h3>
+        <div class="co exam"><span class="lb">Method card (use every time)</span>
+          <ol>
+            <li>List attributes that never appear on a right side: they are in every key.</li>
+            <li>Compute their closure. If it is everything, that set is the only key.</li>
+            <li>Otherwise add attributes one at a time (then in pairs) and test closures; discard supersets of keys
+              already found.</li>
+            <li>Prime = in some key. Then test each FD: superkey on the left (BCNF), or right side prime (3NF).</li>
+            <li>For 2NF, look for a non-prime attribute determined by a <em>proper subset</em> of some key.</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked problem 1: keys with two overlapping keys</span>
+          <p>R(A,B,C,D,E,F), F = {AB&rarr;C, BC&rarr;AD, D&rarr;E, CF&rarr;B}.</p>
+          <ol>
+            <li>F is on no right side, so F is in every key.</li>
+            <li>CF<sup>+</sup>: C,F &rarr; CF&rarr;B gives B &rarr; BC&rarr;AD gives A,D &rarr; D&rarr;E gives E. All
+              six. <strong>CF is a key</strong>, and neither C nor F alone works (C<sup>+</sup> = C, F<sup>+</sup> = F).
+            </li>
+            <li>Keys without C: need B to get C. ABF<sup>+</sup>: AB&rarr;C, then BC&rarr;AD, D&rarr;E: all six.
+              AF<sup>+</sup> = AF and BF<sup>+</sup> = BF, so <strong>ABF is a key</strong>.</li>
+            <li>BCF, ACF contain CF, so they are only superkeys. BDF, ADF, DEF reach neither C nor B.</li>
+          </ol>
+          <p>Candidate keys: <strong>CF and ABF</strong>. Prime: A,B,C,F. Non-prime: D,E.</p>
+          <p>Normal form: AB<sup>+</sup> = ABCDE, so AB&rarr;D and AB&rarr;E, where AB is a proper subset of key ABF and
+            D,E are non-prime: <strong>partial dependency, 2NF fails</strong>. Highest form: <strong>1NF</strong>.
+            (D&rarr;E would also break 3NF and BCNF.)</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked problem 2: minimal cover is not unique</span>
+          <p>F = {A&rarr;BC, B&rarr;AC, C&rarr;AB}. Split: A&rarr;B, A&rarr;C, B&rarr;A, B&rarr;C, C&rarr;A, C&rarr;B.
+            Remove A&rarr;C (A&rarr;B&rarr;C still holds). Remove B&rarr;A (B&rarr;C&rarr;A). Remove C&rarr;B
+            (C&rarr;A&rarr;B). Left: <strong>{A&rarr;B, B&rarr;C, C&rarr;A}</strong>. Removing different FDs first gives
+            another valid cover such as {A&rarr;C, C&rarr;B, B&rarr;A}. Both are equivalent to F, so the minimal cover
+            depends on the order of removal.</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked problem 3: 3NF synthesis</span>
+          <p>R(A,B,C,D), F = {A&rarr;B, B&rarr;C}. A and D never appear on a right side, so AD<sup>+</sup> = ABCD and
+            the only key is <strong>AD</strong>.</p>
+          <ol>
+            <li>Minimal cover: F itself.</li>
+            <li>One relation per FD (grouping equal left sides): R1(A,B), R2(B,C).</li>
+            <li>If no relation contains a candidate key, add one: R3(A,D).</li>
+            <li>Drop any relation contained in another.</li>
+          </ol>
+          <p>Result: (A,B), (B,C), (A,D). It is <strong>lossless</strong> (the key relation is included) and
+            <strong>dependency preserving</strong> (each FD sits in one relation). 3NF synthesis always achieves both.
+          </p>
+        </div>
+        <h4>BCNF decomposition algorithm</h4>
+        <p>While some relation R<sub>i</sub> has a non-trivial FD X&rarr;Y violating BCNF (X not a superkey): replace
+          R<sub>i</sub> by (X<sup>+</sup> &cap; R<sub>i</sub>) and (R<sub>i</sub> &minus; (X<sup>+</sup> &minus; X)).
+          Always lossless; may lose dependencies.</p>
+        <details class="ex">
+          <summary>Exercise 8.4a: attempt first, then open the answer</summary>
+          <div>
+            <p>R(A,B,C,D,E), F = {A&rarr;B, BC&rarr;D, D&rarr;E, E&rarr;C}. Find all candidate keys.</p>
+            <p><strong>Answer:</strong> A is on no right side, so A is in every key. A<sup>+</sup> = AB. AC<sup>+</sup>:
+              A,B,C &rarr; BC&rarr;D &rarr; D&rarr;E: all five, <strong>AC is a key</strong>. AD<sup>+</sup>: A,B,D,E
+              &rarr; E&rarr;C: all, <strong>AD is a key</strong>. AE<sup>+</sup>: A,B,E &rarr; C &rarr; BC&rarr;D: all,
+              <strong>AE is a key</strong>. AB<sup>+</sup> = AB, no. Keys: <strong>AC, AD, AE</strong>. Prime: A,C,D,E.
+              Non-prime: B. Note A&rarr;B with A a proper subset of every key makes B partially dependent, so 2NF fails.
+            </p>
+          </div>
+        </details>
+        <details class="ex">
+          <summary>Exercise 8.4b: attempt first, then open the answer</summary>
+          <div>
+            <p>R(A,B,C,D), F = {A&rarr;B, C&rarr;D}. Test whether (A,B), (C,D), (A,C) is lossless and dependency
+              preserving.</p>
+            <p><strong>Answer:</strong> Join (A,B) with (A,C): common A, A&rarr;B, so lossless, giving (A,B,C). Join
+              that with (C,D): common C, C&rarr;D, so lossless again. A&rarr;B lies in (A,B) and C&rarr;D in (C,D):
+              <strong>preserved</strong>. Lossless and dependency preserving.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="chap" id="c8-6" data-title="8.5 Multivalued Dependencies, 4NF and 5NF">
+        <h3>8.5 Multivalued Dependencies, 4NF and 5NF</h3>
+        <div class="co why"><span class="lb">Why they exist</span>
+          <p>A table can be in BCNF (no FD problems at all) and still repeat facts, when two <em>independent</em> sets
+            of facts about the same key are stored together. FDs cannot express this; multivalued dependencies can.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p><code>course &#8608;&#8608; teacher</code> means: the set of teachers of a course does not depend on which
+            book we look at. For one course, every teacher appears with every book. The relation is the cross product of
+            the two independent lists.</p>
+        </div>
+        <div class="twin">
+          <div class="tw rel">
+            <table>
+              <caption>CTB(course, teacher, book): 6 rows</caption>
+              <tr>
+                <th>course</th>
+                <th>teacher</th>
+                <th>book</th>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Ali</td>
+                <td>Korth</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Ali</td>
+                <td>Elmasri</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Sara</td>
+                <td>Korth</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Sara</td>
+                <td>Elmasri</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Omar</td>
+                <td>Korth</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Omar</td>
+                <td>Elmasri</td>
+              </tr>
+            </table>
+          </div>
+          <div class="tw rel">
+            <table>
+              <caption>4NF decomposition: 3 + 2 = 5 rows</caption>
+              <tr>
+                <th>course</th>
+                <th>teacher</th>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Ali</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Sara</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Omar</td>
+              </tr>
+            </table>
+            <table>
+              <tr>
+                <th>course</th>
+                <th>book</th>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Korth</td>
+              </tr>
+              <tr>
+                <td>Databases</td>
+                <td>Elmasri</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <p>CTB has no non-trivial FD; its only key is all three attributes, so it is in <strong>BCNF</strong>. Yet
+          adding a new book forces 3 new rows (one per teacher): an update anomaly. Formally, X &#8608;&#8608; Y holds
+          if, whenever two tuples agree on X, swapping their Y values gives two tuples that are also in the relation. It
+          is <strong>trivial</strong> if Y &sube; X or X &cup; Y = R.</p>
+        <div class="co tech"><span class="lb">Definition of 4NF</span>
+          <p>A relation is in <strong>4NF</strong> if for every non-trivial MVD X &#8608;&#8608; Y, X is a superkey.
+            Every FD is also an MVD, so 4NF &sub; BCNF. Decompose with X &#8608;&#8608; Y into (X &cup; Y) and (R
+            &minus; Y). The decomposition is lossless: joining on course returns all 6 rows.</p>
+        </div>
+        <h4>5NF (project-join normal form)</h4>
+        <p>A <strong>join dependency</strong> &#8904;(R<sub>1</sub>,...,R<sub>n</sub>) holds if R equals the join of its
+          projections. A relation is in <strong>5NF</strong> if every non-trivial join dependency is implied by its
+          candidate keys. It matters when a fact needs <em>three or more</em> tables to be stored without redundancy and
+          no 2-way split is lossless.</p>
+        <div class="co ex"><span class="lb">Worked example</span>
+          <p>SPJ(supplier, part, project) with the business rule: <em>if</em> supplier S supplies part P, part P is used
+            in project J, and S works for project J, <em>then</em> S supplies P to J. Then SPJ = (S,P) &Join; (P,J)
+            &Join; (S,J). No MVD exists, so no 2-way split works, but the 3-way split is lossless. Storing the three
+            binary tables removes the redundancy; the 3-attribute table is not in 5NF.</p>
+        </div>
+        <div class="co mis"><span class="lb">Exam traps</span>
+          <p>BCNF does not imply 4NF. An MVD with a superkey on the left is allowed in 4NF. A relation with no MVDs
+            other than FD-based ones and keys is 4NF. 5NF is rare in practice; it differs from 4NF only when cyclic
+            constraints across three or more attributes sets exist.</p>
+        </div>
+        <details class="ex">
+          <summary>Exercise 8.5: attempt first, then open the answer</summary>
+          <div>
+            <p>Employee(emp, skill, language), where an employee's skills and languages are independent. Decompose to
+              4NF and count rows if Ali has 3 skills and 2 languages.</p>
+            <p><strong>Answer:</strong> emp &#8608;&#8608; skill | language. Decompose to (emp, skill) and (emp,
+              language). Original: 3&times;2 = 6 rows; decomposed: 3 + 2 = 5 rows. Adding a skill now needs 1 row
+              instead of 2.</p>
+          </div>
+        </details>
+      </section>
+
       <section class="chap" id="c8-4" data-title="Topic 8: Practice MCQs">
         <h3>Topic 8: Practice MCQs</h3>
         <p>Click an option or reveal the answer. Every option is explained. Scores are saved in this browser.</p>
@@ -1946,6 +2147,171 @@ A: ROLLBACK;     -- then retry the whole transaction
         </details>
       </section>
 
+      <section class="chap" id="c10-5" data-title="10.4 Schedule Analysis Drills (Graphs, 2PL, Timestamps)">
+        <h3>10.4 Schedule Analysis Drills (Graphs, 2PL, Timestamps)</h3>
+        <div class="co exam"><span class="lb">Method card</span>
+          <ol>
+            <li>Write the schedule in order. For each item (A, B, C) list the operations in order.</li>
+            <li>For each item, add edge Ti&rarr;Tj for every pair (earlier op of Ti, later op of Tj) where i &ne; j and
+              at least one is a write.</li>
+            <li>Cycle &rArr; not conflict serializable. No cycle &rArr; any topological order is an equivalent serial
+              schedule.</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked schedule 1 (acyclic, two serial orders)</span>
+          <p>S = r3(B) r1(A) w3(B) r2(B) w1(A) r2(A) w2(B)</p>
+          <ul>
+            <li>Item A: r1(A), w1(A), r2(A). Only w1(A) before r2(A) conflicts: <strong>T1&rarr;T2</strong>.</li>
+            <li>Item B: r3(B), w3(B), r2(B), w2(B). w3 before r2 and before w2: <strong>T3&rarr;T2</strong>.</li>
+          </ul>
+          <p>Edges {T1&rarr;T2, T3&rarr;T2}: no cycle. Serial orders <strong>T1,T3,T2</strong> and
+            <strong>T3,T1,T2</strong> (T1 and T3 are unordered).</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked schedule 2 (three-transaction cycle)</span>
+          <p>S = r1(A) w1(A) r2(A) w2(B) r3(B) w3(C) r1(C)</p>
+          <p>A: w1 before r2 gives T1&rarr;T2. B: w2 before r3 gives T2&rarr;T3. C: w3 before r1 gives T3&rarr;T1. The
+            cycle T1&rarr;T2&rarr;T3&rarr;T1 means <strong>not conflict serializable</strong>, even though no two
+            transactions form a 2-cycle. Always check cycles of every length.</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked schedule 3 (unique serial order)</span>
+          <p>S = r1(A) r2(B) w1(B) w2(C) r3(C) w3(A)</p>
+          <p>B: r2(B) before w1(B): T2&rarr;T1. A: r1(A) before w3(A): T1&rarr;T3. C: w2(C) before r3(C): T2&rarr;T3.
+            Only order consistent with all edges: <strong>T2, T1, T3</strong>.</p>
+        </div>
+        <h4>View serializability test</h4>
+        <p>For S = r1(A) w2(A) w1(A) w3(A) (blind writes by T2 and T3): the precedence graph has T1&rarr;T2 and
+          T2&rarr;T1, a cycle, so it is not conflict serializable. Check the serial order <strong>T1,T2,T3</strong>:
+          initial read of A is by T1 in both; there are no other reads (no read-from pairs); the final write of A is by
+          T3 in both. Same view, so S is <strong>view serializable</strong>. Without blind writes, view and conflict
+          serializability coincide.</p>
+        <h4>2PL protocol drills</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Locking sequence of one transaction</th>
+              <th>Verdict</th>
+            </tr>
+            <tr>
+              <td>lock-S(A) read(A) lock-X(B) write(B) unlock(A) unlock(B) commit</td>
+              <td>Basic 2PL (all locks before the first unlock). <strong>Not strict</strong>: X lock on B is released
+                before commit.</td>
+            </tr>
+            <tr>
+              <td>lock-X(A) write(A) lock-X(B) write(B) commit, then unlock A and B</td>
+              <td>Strict 2PL, also rigorous if S locks follow the same rule.</td>
+            </tr>
+            <tr>
+              <td>lock-S(A) read(A) unlock(A) lock-S(B) read(B)</td>
+              <td><strong>Violates 2PL</strong> (lock after an unlock).</td>
+            </tr>
+            <tr>
+              <td>Takes lock on A, B, C first, then works, then releases</td>
+              <td>Conservative (static) 2PL; deadlock-free.</td>
+            </tr>
+          </table>
+        </div>
+        <h4>Wait-for graph</h4>
+        <p>Edges: T1&rarr;T2, T2&rarr;T3, T3&rarr;T4, T4&rarr;T2. The cycle T2&rarr;T3&rarr;T4&rarr;T2 means <strong>T2,
+            T3, T4 are deadlocked</strong>. T1 is only blocked (it waits for T2) and is not in the cycle. Aborting any
+          one of T2, T3 or T4 breaks it; choose the cheapest, and avoid always picking the same victim (starvation).</p>
+        <h4>Timestamp ordering trace</h4>
+        <p>TS(T1) = 5, TS(T2) = 10. Item Q starts with R-ts = 0, W-ts = 0. Schedule: r1(Q) w2(Q) w1(Q).</p>
+        <ol>
+          <li>r1(Q): TS 5 &ge; W-ts 0, allowed; R-ts = 5.</li>
+          <li>w2(Q): TS 10 &ge; R-ts 5 and &ge; W-ts 0, allowed; W-ts = 10.</li>
+          <li>w1(Q): TS 5 &ge; R-ts 5 (no read conflict) but TS 5 &lt; W-ts 10. <strong>Basic timestamp ordering: T1
+              rolls back.</strong> <strong>Thomas write rule: the write is obsolete and ignored; T1 continues.</strong>
+          </li>
+        </ol>
+        <details class="ex">
+          <summary>Exercise 10.4a: attempt first, then open the answer</summary>
+          <div>
+            <p>Same Q, TS(T1)=5, TS(T2)=10. Schedule r2(Q) w1(Q). What happens?</p>
+            <p><strong>Answer:</strong> r2(Q): R-ts = 10. w1(Q): TS 5 &lt; R-ts 10, so T2 has already read a value T1
+              would overwrite: <strong>T1 rolls back</strong> (the Thomas rule does not help here, because it only
+              ignores writes that fail the W-ts test).</p>
+          </div>
+        </details>
+        <details class="ex">
+          <summary>Exercise 10.4b: attempt first, then open the answer</summary>
+          <div>
+            <p>Is S = r1(A) r2(A) w1(A) w2(A) serializable under view equivalence?</p>
+            <p><strong>Answer:</strong> Serial T1,T2: T2 reads A written by T1, but in S, T2 reads the initial A:
+              different read-from. Serial T2,T1: T1 would read T2's write, but in S T1 reads initial A. Neither matches,
+              so S is not view serializable (a lost update).</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="chap" id="c10-6" data-title="10.5 PostgreSQL Concurrency Labs (Two Sessions)">
+        <h3>10.5 PostgreSQL Concurrency Labs (Two Sessions)</h3>
+        <p>Open two terminals and run <code>psql -d uni</code> in each: <strong>Session A</strong> and <strong>Session
+            B</strong>. Use the <code>accounts</code> table from Topic 9 (Ali, id 1, balance 500). Reset with
+          <code>UPDATE accounts SET balance = 500 WHERE id = 1;</code> between labs. Commands marked A or B run in that
+          session, in the order shown.</p>
+        <h4>Lab 1: lost update, then the fix</h4>
+        <pre><code>A: BEGIN; SELECT balance FROM accounts WHERE id = 1;          -- 500
+B: BEGIN; SELECT balance FROM accounts WHERE id = 1;          -- 500
+A: UPDATE accounts SET balance = 400 WHERE id = 1; COMMIT;    -- A withdraws 100
+B: UPDATE accounts SET balance = 450 WHERE id = 1; COMMIT;    -- B withdraws 50 from the stale 500
+-- final balance 450: A's withdrawal is lost (Read Committed).
+
+-- Fix 1: lock the row when reading
+A: BEGIN; SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;   -- 500
+B: BEGIN; SELECT balance FROM accounts WHERE id = 1 FOR UPDATE;   -- B waits
+A: UPDATE accounts SET balance = 400 WHERE id = 1; COMMIT;        -- B wakes and reads 400
+-- Fix 2: let the database compute:  UPDATE accounts SET balance = balance - 50 WHERE id = 1;</code></pre>
+        <p><strong>Why:</strong> the lost update comes from the application's read-then-write. <code>FOR UPDATE</code>
+          takes an exclusive row lock; the relative <code>UPDATE</code> makes the read and write one atomic statement.
+          Under <code>REPEATABLE READ</code>, B's stale update would instead fail with SQLSTATE 40001 and must be
+          retried.</p>
+        <h4>Lab 2: non-repeatable read and phantom</h4>
+        <pre><code>A: BEGIN; SELECT count(*) FROM student WHERE department_id = 1;       -- 4
+B: INSERT INTO student VALUES (108,'Noor',1);                         -- autocommit
+A: SELECT count(*) FROM student WHERE department_id = 1;              -- 5 (Read Committed: new snapshot per statement)
+A: COMMIT;
+-- repeat with:  A: BEGIN ISOLATION LEVEL REPEATABLE READ;  -> the second count stays 4 (one snapshot).</code></pre>
+        <h4>Lab 3: write skew, and why SERIALIZABLE exists</h4>
+        <pre><code>CREATE TABLE oncall (name TEXT PRIMARY KEY, on_duty BOOLEAN);
+INSERT INTO oncall VALUES ('Ali', true), ('Sara', true);   -- rule: at least one must stay on duty
+
+A: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM oncall WHERE on_duty;   -- 2
+B: BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT count(*) FROM oncall WHERE on_duty;   -- 2
+A: UPDATE oncall SET on_duty = false WHERE name = 'Ali';
+B: UPDATE oncall SET on_duty = false WHERE name = 'Sara';     -- different row: no lock wait
+A: COMMIT;   B: COMMIT;                                       -- both succeed: nobody on duty!
+-- repeat with ISOLATION LEVEL SERIALIZABLE: one session fails with 40001
+--   (could not serialize access due to read/write dependencies); ROLLBACK and retry the transaction.</code></pre>
+        <p><strong>Why:</strong> each transaction read rows the other changed, and they wrote different rows, so neither
+          blocked. This is a cycle in the dependency graph that Repeatable Read (snapshot isolation) cannot see;
+          PostgreSQL's SERIALIZABLE detects it (SSI). Applications must be ready to retry.</p>
+        <h4>Lab 4: watching locks and MVCC versions</h4>
+        <pre><code>A: BEGIN; UPDATE accounts SET balance = balance + 1 WHERE id = 1;
+B: BEGIN; UPDATE accounts SET balance = balance + 1 WHERE id = 1;      -- waits
+C (third terminal):
+   SELECT locktype, mode, granted, pid FROM pg_locks WHERE NOT granted;   -- B shows a transactionid lock, granted = f
+   SELECT pid, wait_event_type, wait_event, query FROM pg_stat_activity WHERE wait_event_type = 'Lock';
+A: COMMIT;  B: COMMIT;
+SELECT xmin, xmax, * FROM accounts;      -- xmin = transaction that created this row version</code></pre>
+        <div class="co tech"><span class="lb">MVCC in PostgreSQL</span>
+          <p>An <code>UPDATE</code> never overwrites: it creates a new row version. Each version has <code>xmin</code>
+            (creating transaction) and <code>xmax</code> (deleting or updating transaction). Example: version (500) has
+            xmin=100, xmax=105; new version (400) has xmin=105. A snapshot taken before 105 committed still sees the 500
+            version; later snapshots see 400. Dead versions are removed by <code>VACUUM</code>. Row locks are stored in
+            the row version itself, so <code>pg_locks</code> shows the waiting session via a <code>transactionid</code>
+            lock, not a row entry.</p>
+        </div>
+        <details class="ex">
+          <summary>Exercise 10.5: attempt first, then open the answer</summary>
+          <div>
+            <p>In Lab 3 under Read Committed, do both transactions commit? Does the rule hold?</p>
+            <p><strong>Answer:</strong> Yes, both commit and nobody stays on duty: Read Committed does not prevent write
+              skew either. Only SERIALIZABLE (or explicit locking such as <code>SELECT ... FOR UPDATE</code> on both
+              rows) protects the rule.</p>
+          </div>
+        </details>
+      </section>
+
       <section class="chap" id="c10-4" data-title="Topic 10: Practice MCQs">
         <h3>Topic 10: Practice MCQs</h3>
         <p>Every option is explained. Scores are saved in this browser.</p>
@@ -2032,8 +2398,8 @@ A: ROLLBACK;     -- then retry the whole transaction
     </div>
   </main>
   <script>
-    window.GLOSS = [["Armstrong's axioms", "Reflexivity, augmentation, transitivity: a sound and complete rule set for functional dependencies."], ["Attribute closure", "X+ is the set of attributes determined by X using the FDs."], ["BCNF", "Every non-trivial FD has a superkey on its left side."], ["Cascading rollback", "Aborting one transaction forces others that read its data to abort."], ["Conflict serializable", "Equivalent to a serial schedule by swapping non-conflicting operations; precedence graph is acyclic."], ["Deadlock", "A cycle of transactions each waiting for a lock held by the next."], ["Lossless join", "Joining the decomposed relations returns exactly the original tuples."], ["MVCC", "Multiversion concurrency control: updates create new row versions and reads use snapshots."], ["Prime attribute", "An attribute that belongs to at least one candidate key."], ["Strict 2PL", "Two-phase locking with exclusive locks held until commit or abort."], ["Thomas write rule", "Ignore an obsolete write instead of rolling back, when TS(T) < W-ts(Q)."], ["Wait-for graph", "Directed graph of which transaction waits for which; a cycle means deadlock."]];
-    window.QUIZ = { "t8": [{ "t": "Multi-concept", "c": "Candidate keys", "q": "R(A,B,C,D) has F = {A→B, B→C, C→D}. Which statement is correct?", "o": ["The only candidate key is {A}", "Candidate keys are {A} and {B}", "Candidate keys are {A}, {B}, {C} and {D}", "R has no candidate key"], "a": 0, "e": "A is on no right side, so A is in every key. A+ = {A,B,C,D}, so {A} is a key and, being a single attribute, is minimal.", "w": ["Correct.", "B+ = {B,C,D} lacks A, so B is not a key.", "Only attributes whose closure is everything are keys; none of B, C, D reaches A.", "A+ contains everything, so a key exists."] }, { "t": "Scenario", "c": "Highest normal form", "q": "Teach(student, course, teacher) has FDs {student,course}→teacher and teacher→course. What is its highest normal form?", "o": ["1NF", "3NF but not BCNF", "BCNF", "2NF but not 3NF"], "a": 1, "e": "Keys are {student,course} and {student,teacher}, so all attributes are prime, giving 3NF. teacher→course has a non-superkey determinant, so BCNF fails.", "w": ["It satisfies 2NF and 3NF as well.", "Correct.", "teacher is not a superkey, so BCNF fails.", "3NF holds because the right side course is prime."] }, { "t": "Application", "c": "Lossless join", "q": "R(A,B,C) with F = {A→B} is decomposed into R1(A,B) and R2(B,C). Which is true?", "o": ["Lossless and dependency preserving", "Lossy, although A→B is preserved", "Lossless but A→B is lost", "Lossy and A→B is lost"], "a": 1, "e": "The common attribute B determines neither A nor C, so the join can create spurious tuples (lossy). A→B lies wholly inside R1, so it is preserved.", "w": ["B does not determine A or C, so the split is not lossless.", "Correct.", "The split is not lossless, and A→B is kept in R1.", "A→B is preserved in R1."] }, { "t": "Assertion/Reason", "c": "Closure", "q": "Assertion: if Y is a subset of X+, then X→Y holds in every relation satisfying F. Reason: attribute closure is computed only with Armstrong's axioms, which are sound.", "o": ["Both true and R explains A", "Both true but R does not explain A", "A true, R false", "A false, R true"], "a": 0, "e": "Closure computation applies reflexivity, augmentation and transitivity; soundness guarantees that everything derived is implied by F.", "w": ["Correct.", "R is the reason A is guaranteed.", "R is true.", "A is the standard closure test."] }], "t9": [{ "t": "Scenario", "c": "ACID", "q": "A client is told the COMMIT succeeded. Power fails, and after restart the committed row is missing. Which property failed?", "o": ["Atomicity", "Consistency", "Isolation", "Durability"], "a": 3, "e": "Durability promises that committed changes survive failures, typically through write-ahead logging and flushing the log at commit.", "w": ["Atomicity concerns partial transactions.", "No constraint was violated.", "No concurrent transaction interfered.", "Correct."] }, { "t": "Schedule analysis", "c": "Recoverability", "q": "Which class does w1(A) r2(A) c2 c1 belong to?", "o": ["Strict", "Cascadeless", "Recoverable but not cascadeless", "Non-recoverable"], "a": 3, "e": "T2 read from T1 and committed before T1 did. If T1 then aborted, the committed T2 could not be undone.", "w": ["Strict is a subset of recoverable.", "Cascadeless is also recoverable.", "Recoverable needs the writer to commit first.", "Correct."] }, { "t": "Scenario", "c": "PostgreSQL errors", "q": "In a PostgreSQL transaction an INSERT violates a CHECK constraint. You then run SELECT 1. What happens?", "o": ["It returns 1", "It fails: the current transaction is aborted until ROLLBACK", "It silently commits the earlier statements first", "It restarts the transaction"], "a": 1, "e": "PostgreSQL marks the transaction as aborted and ignores commands until ROLLBACK (or ROLLBACK TO an earlier savepoint).", "w": ["Commands are ignored in an aborted transaction.", "Correct.", "Nothing is committed automatically.", "There is no automatic restart."] }], "t10": [{ "t": "Schedule analysis", "c": "Conflict serializability", "q": "Schedule r1(A) r2(A) w1(A) w2(A). Is it conflict serializable?", "o": ["Yes, order T1 then T2", "Yes, order T2 then T1", "No, the precedence graph has a cycle", "No, because it has no writes"], "a": 2, "e": "r2(A) before w1(A) gives T2→T1, and r1(A) before w2(A) gives T1→T2. The cycle means no equivalent serial order (a lost update).", "w": ["T2→T1 edge forbids this order.", "T1→T2 edge forbids this order.", "Correct.", "It has writes; the cycle is the reason."] }, { "t": "Application", "c": "Wait-die", "q": "Under wait-die, T1 (timestamp 5) requests a lock held by T2 (timestamp 9). What happens?", "o": ["T1 aborts", "T2 is aborted", "T1 waits", "Deadlock occurs"], "a": 2, "e": "T1 is older (smaller timestamp). In wait-die an older transaction waits for a younger one; only a younger requester dies.", "w": ["Only a younger requester dies.", "That is wound-wait behaviour.", "Correct.", "The schemes prevent deadlock."] }, { "t": "Application", "c": "Timestamp ordering", "q": "TS(T)=10, R-ts(Q)=12. T attempts write(Q). What does basic timestamp ordering do?", "o": ["Writes and sets W-ts=10", "Rolls T back", "Ignores the write (Thomas rule)", "Blocks T"], "a": 1, "e": "A later transaction already read Q (R-ts=12), so T's write would invalidate that read. The write is rejected and T rolls back. The Thomas rule only helps when TS(T) < W-ts and R-ts is fine.", "w": ["Only when TS(T) is not less than R-ts and W-ts.", "Correct.", "Thomas rule is for obsolete writes, not this case.", "Timestamp ordering does not block."] }, { "t": "Identify the incorrect statement", "c": "PostgreSQL isolation", "q": "Which statement about PostgreSQL is INCORRECT?", "o": ["READ UNCOMMITTED behaves like READ COMMITTED", "Repeatable Read uses one snapshot per transaction", "Serializable may fail with SQLSTATE 40001", "READ UNCOMMITTED allows dirty reads"], "a": 3, "e": "PostgreSQL never exposes uncommitted data, so dirty reads are impossible at any level.", "w": ["True.", "True.", "True; the application should retry.", "Incorrect statement; this is the answer."] }] };
+    window.GLOSS = [["Write skew", "Anomaly where two transactions read overlapping data and update different rows, breaking a rule; allowed by snapshot isolation."], ["Precedence graph", "Directed graph of conflicts between transactions; acyclic means conflict serializable."], ["Multivalued dependency", "X ↠ Y: the Y values for an X are independent of the other attributes."], ["4NF", "BCNF plus every non-trivial MVD has a superkey on the left."], ["Join dependency", "R equals the join of its projections; basis of 5NF."], ["Armstrong's axioms", "Reflexivity, augmentation, transitivity: a sound and complete rule set for functional dependencies."], ["Attribute closure", "X+ is the set of attributes determined by X using the FDs."], ["BCNF", "Every non-trivial FD has a superkey on its left side."], ["Cascading rollback", "Aborting one transaction forces others that read its data to abort."], ["Conflict serializable", "Equivalent to a serial schedule by swapping non-conflicting operations; precedence graph is acyclic."], ["Deadlock", "A cycle of transactions each waiting for a lock held by the next."], ["Lossless join", "Joining the decomposed relations returns exactly the original tuples."], ["MVCC", "Multiversion concurrency control: updates create new row versions and reads use snapshots."], ["Prime attribute", "An attribute that belongs to at least one candidate key."], ["Strict 2PL", "Two-phase locking with exclusive locks held until commit or abort."], ["Thomas write rule", "Ignore an obsolete write instead of rolling back, when TS(T) < W-ts(Q)."], ["Wait-for graph", "Directed graph of which transaction waits for which; a cycle means deadlock."]];
+    window.QUIZ = { "t8": [{ "t": "Multi-concept", "c": "Candidate keys", "q": "R(A,B,C,D) has F = {A→B, B→C, C→D}. Which statement is correct?", "o": ["The only candidate key is {A}", "Candidate keys are {A} and {B}", "Candidate keys are {A}, {B}, {C} and {D}", "R has no candidate key"], "a": 0, "e": "A is on no right side, so A is in every key. A+ = {A,B,C,D}, so {A} is a key and, being a single attribute, is minimal.", "w": ["Correct.", "B+ = {B,C,D} lacks A, so B is not a key.", "Only attributes whose closure is everything are keys; none of B, C, D reaches A.", "A+ contains everything, so a key exists."] }, { "t": "Scenario", "c": "Highest normal form", "q": "Teach(student, course, teacher) has FDs {student,course}→teacher and teacher→course. What is its highest normal form?", "o": ["1NF", "3NF but not BCNF", "BCNF", "2NF but not 3NF"], "a": 1, "e": "Keys are {student,course} and {student,teacher}, so all attributes are prime, giving 3NF. teacher→course has a non-superkey determinant, so BCNF fails.", "w": ["It satisfies 2NF and 3NF as well.", "Correct.", "teacher is not a superkey, so BCNF fails.", "3NF holds because the right side course is prime."] }, { "t": "Application", "c": "Lossless join", "q": "R(A,B,C) with F = {A→B} is decomposed into R1(A,B) and R2(B,C). Which is true?", "o": ["Lossless and dependency preserving", "Lossy, although A→B is preserved", "Lossless but A→B is lost", "Lossy and A→B is lost"], "a": 1, "e": "The common attribute B determines neither A nor C, so the join can create spurious tuples (lossy). A→B lies wholly inside R1, so it is preserved.", "w": ["B does not determine A or C, so the split is not lossless.", "Correct.", "The split is not lossless, and A→B is kept in R1.", "A→B is preserved in R1."] }, { "t": "Assertion/Reason", "c": "Closure", "q": "Assertion: if Y is a subset of X+, then X→Y holds in every relation satisfying F. Reason: attribute closure is computed only with Armstrong's axioms, which are sound.", "o": ["Both true and R explains A", "Both true but R does not explain A", "A true, R false", "A false, R true"], "a": 0, "e": "Closure computation applies reflexivity, augmentation and transitivity; soundness guarantees that everything derived is implied by F.", "w": ["Correct.", "R is the reason A is guaranteed.", "R is true.", "A is the standard closure test."] }, { "t": "Multi-concept", "c": "Candidate keys", "q": "R(A,B,C,D,E,F) has F = {AB→C, BC→AD, D→E, CF→B}. How many candidate keys does R have?", "o": ["1", "2", "3", "4"], "a": 1, "e": "F is on no right side so it is in every key. CF+ = all six, so CF is a key. ABF+ = all six, and AF+, BF+ are smaller, so ABF is a key. Any other key would contain CF or ABF.", "w": ["CF and ABF are both minimal keys.", "Correct: CF and ABF.", "No third minimal set exists; BCF and ACF contain CF.", "Four would need two more minimal sets."] }, { "t": "Scenario", "c": "4NF", "q": "CTB(course, teacher, book) has the MVDs course ↠ teacher and course ↠ book, and no non-trivial FD. What is its status?", "o": ["Not in 1NF", "In BCNF but not 4NF", "In 4NF", "Not in 3NF"], "a": 1, "e": "The only key is all attributes, so there is no FD violation (BCNF holds). The MVD course ↠ teacher has a non-superkey on the left, which violates 4NF.", "w": ["All values are atomic.", "Correct.", "The non-trivial MVD with non-superkey course violates 4NF.", "BCNF implies 3NF, and BCNF holds."] }, { "t": "Identify the incorrect statement", "c": "Minimal cover", "q": "Which statement is INCORRECT?", "o": ["A minimal cover is equivalent to the original FD set", "A minimal cover has single attributes on every right side", "The minimal cover of an FD set is always unique", "No FD in a minimal cover is redundant"], "a": 2, "e": "Minimal covers depend on the order of removal. For {A→BC, B→AC, C→AB} both {A→B,B→C,C→A} and {A→C,C→B,B→A} are minimal covers.", "w": ["True by definition.", "True: step 1 splits right sides.", "Incorrect statement; the answer.", "True by definition."] }, { "t": "Conceptual", "c": "BCNF and arity", "q": "Which statement about normal forms is correct?", "o": ["Every relation with exactly two attributes is in BCNF", "Every 3NF relation is in BCNF", "BCNF decomposition always preserves dependencies", "3NF synthesis may produce a lossy decomposition"], "a": 0, "e": "With two attributes, any non-trivial FD has a single attribute on the left that determines the other, so it is a key. 3NF can fail BCNF (Teach example); BCNF may lose FDs; 3NF synthesis is always lossless.", "w": ["Correct.", "False: 3NF allows non-superkey determinants with prime right sides.", "False: the Teach example loses an FD.", "False: synthesis with a key relation is lossless."] }, { "t": "Application", "c": "Decomposition", "q": "R(A,B,C,D), F = {A→B, C→D}. Decomposition (A,B), (C,D), (A,C). What is true?", "o": ["Lossless and dependency preserving", "Lossy", "Lossless but not dependency preserving", "Neither lossless nor testable"], "a": 0, "e": "Joining (A,B) with (A,C) on A (A→B) is lossless; joining the result with (C,D) on C (C→D) is lossless. A→B and C→D each sit in one relation.", "w": ["Correct.", "Each join step uses an FD on the shared attribute, so it is lossless.", "Both FDs are preserved.", "It can be tested step by step."] }, { "t": "Assertion/Reason", "c": "2NF", "q": "Assertion: a relation whose every candidate key is a single attribute is automatically in 2NF. Reason: a partial dependency requires a proper subset of a candidate key, which does not exist for a single-attribute key.", "o": ["Both A and R are true, and R is the correct explanation of A", "Both A and R are true, but R is not the correct explanation of A", "A is true but R is false", "A is false but R is true"], "a": 0, "e": "A proper subset of a one-attribute key is empty, and the empty set determines nothing useful here, so no partial dependency exists. The reason explains the assertion.", "w": ["Correct.", "R is the explanation, not an unrelated fact.", "The assertion is true.", "The reason is true."] }], "t9": [{ "t": "Scenario", "c": "ACID", "q": "A client is told the COMMIT succeeded. Power fails, and after restart the committed row is missing. Which property failed?", "o": ["Atomicity", "Consistency", "Isolation", "Durability"], "a": 3, "e": "Durability promises that committed changes survive failures, typically through write-ahead logging and flushing the log at commit.", "w": ["Atomicity concerns partial transactions.", "No constraint was violated.", "No concurrent transaction interfered.", "Correct."] }, { "t": "Schedule analysis", "c": "Recoverability", "q": "Which class does w1(A) r2(A) c2 c1 belong to?", "o": ["Strict", "Cascadeless", "Recoverable but not cascadeless", "Non-recoverable"], "a": 3, "e": "T2 read from T1 and committed before T1 did. If T1 then aborted, the committed T2 could not be undone.", "w": ["Strict is a subset of recoverable.", "Cascadeless is also recoverable.", "Recoverable needs the writer to commit first.", "Correct."] }, { "t": "Scenario", "c": "PostgreSQL errors", "q": "In a PostgreSQL transaction an INSERT violates a CHECK constraint. You then run SELECT 1. What happens?", "o": ["It returns 1", "It fails: the current transaction is aborted until ROLLBACK", "It silently commits the earlier statements first", "It restarts the transaction"], "a": 1, "e": "PostgreSQL marks the transaction as aborted and ignores commands until ROLLBACK (or ROLLBACK TO an earlier savepoint).", "w": ["Commands are ignored in an aborted transaction.", "Correct.", "Nothing is committed automatically.", "There is no automatic restart."] }], "t10": [{ "t": "Schedule analysis", "c": "Conflict serializability", "q": "Schedule r1(A) r2(A) w1(A) w2(A). Is it conflict serializable?", "o": ["Yes, order T1 then T2", "Yes, order T2 then T1", "No, the precedence graph has a cycle", "No, because it has no writes"], "a": 2, "e": "r2(A) before w1(A) gives T2→T1, and r1(A) before w2(A) gives T1→T2. The cycle means no equivalent serial order (a lost update).", "w": ["T2→T1 edge forbids this order.", "T1→T2 edge forbids this order.", "Correct.", "It has writes; the cycle is the reason."] }, { "t": "Application", "c": "Wait-die", "q": "Under wait-die, T1 (timestamp 5) requests a lock held by T2 (timestamp 9). What happens?", "o": ["T1 aborts", "T2 is aborted", "T1 waits", "Deadlock occurs"], "a": 2, "e": "T1 is older (smaller timestamp). In wait-die an older transaction waits for a younger one; only a younger requester dies.", "w": ["Only a younger requester dies.", "That is wound-wait behaviour.", "Correct.", "The schemes prevent deadlock."] }, { "t": "Application", "c": "Timestamp ordering", "q": "TS(T)=10, R-ts(Q)=12. T attempts write(Q). What does basic timestamp ordering do?", "o": ["Writes and sets W-ts=10", "Rolls T back", "Ignores the write (Thomas rule)", "Blocks T"], "a": 1, "e": "A later transaction already read Q (R-ts=12), so T's write would invalidate that read. The write is rejected and T rolls back. The Thomas rule only helps when TS(T) < W-ts and R-ts is fine.", "w": ["Only when TS(T) is not less than R-ts and W-ts.", "Correct.", "Thomas rule is for obsolete writes, not this case.", "Timestamp ordering does not block."] }, { "t": "Identify the incorrect statement", "c": "PostgreSQL isolation", "q": "Which statement about PostgreSQL is INCORRECT?", "o": ["READ UNCOMMITTED behaves like READ COMMITTED", "Repeatable Read uses one snapshot per transaction", "Serializable may fail with SQLSTATE 40001", "READ UNCOMMITTED allows dirty reads"], "a": 3, "e": "PostgreSQL never exposes uncommitted data, so dirty reads are impossible at any level.", "w": ["True.", "True.", "True; the application should retry.", "Incorrect statement; this is the answer."] }, { "t": "Schedule analysis", "c": "Precedence graph", "q": "S = r1(A) w1(A) r2(A) w2(B) r3(B) w3(C) r1(C). Is it conflict serializable?", "o": ["Yes, order T1,T2,T3", "Yes, order T3,T2,T1", "No: cycle T1→T2→T3→T1", "No: only because T1 reads after writing"], "a": 2, "e": "A gives T1→T2, B gives T2→T3, C gives T3→T1. The cycle has length 3 although no pair of transactions conflicts both ways.", "w": ["T3→T1 contradicts this order.", "T1→T2 contradicts this order.", "Correct.", "A transaction may read after writing; the cycle is the reason."] }, { "t": "Schedule analysis", "c": "Serial orders", "q": "S = r3(B) r1(A) w3(B) r2(B) w1(A) r2(A) w2(B). How many equivalent serial schedules exist?", "o": ["1", "2", "3", "6"], "a": 1, "e": "Edges are T1→T2 and T3→T2 only, so T2 must be last and T1, T3 can be in either order: T1,T3,T2 and T3,T1,T2.", "w": ["T1 and T3 are unordered, so more than one order works.", "Correct.", "T2 must be last, so there are not three.", "Six would mean no constraints."] }, { "t": "Application", "c": "Wait-for graph", "q": "Wait-for edges: T1→T2, T2→T3, T3→T4, T4→T2. Which transactions are deadlocked?", "o": ["T1, T2, T3, T4", "T2, T3 and T4 only", "T4 only", "None"], "a": 1, "e": "The cycle is T2→T3→T4→T2. T1 only waits for a deadlocked transaction and is not part of the cycle.", "w": ["T1 is blocked but not in the cycle.", "Correct.", "The cycle includes T2 and T3 too.", "A cycle exists."] }, { "t": "Application", "c": "Thomas write rule", "q": "TS(T1)=5, TS(T2)=10, item Q starts with R-ts=0 and W-ts=0. Schedule r1(Q) w2(Q) w1(Q) under the Thomas write rule. What happens to w1(Q)?", "o": ["T1 rolls back", "The write is ignored and T1 continues", "The write is applied and W-ts becomes 5", "T2 rolls back"], "a": 1, "e": "R-ts is 5, so TS(T1) is not less than R-ts. But TS(T1)=5 < W-ts=10, so the write is obsolete; the Thomas rule skips it instead of rolling back.", "w": ["That is basic timestamp ordering.", "Correct.", "W-ts would go backwards.", "T2 followed the rules."] }, { "t": "Scenario", "c": "Write skew", "q": "Two PostgreSQL transactions each read that 2 doctors are on call, then each sets a different doctor off duty, and both commit. Which setting prevents the bad outcome?", "o": ["READ COMMITTED", "REPEATABLE READ", "SERIALIZABLE (with a retry on 40001)", "None can prevent it"], "a": 2, "e": "Write skew is not blocked by snapshot isolation or by Read Committed. PostgreSQL SERIALIZABLE detects the read/write dependency cycle and aborts one transaction.", "w": ["It allows write skew.", "Snapshot isolation still allows write skew.", "Correct.", "SERIALIZABLE or explicit row locking works."] }] };
   </script>
   <script>
     (function () {
