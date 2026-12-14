@@ -1,0 +1,3308 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Computer Networks and Cloud Computing, Part 01</title>
+  <meta name="description"
+    content="Self-contained study material for NSCT 2027 Computer Networks: Data Communication to Transport Layer." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg2: #0f1a2e;
+      --card: #121f36;
+      --card2: #162744;
+      --line: #22365a;
+      --tx: #dbe6f5;
+      --tx2: #9fb2cf;
+      --hd: #f1f6ff;
+      --acc: #3fc1d9;
+      --acc2: #5b9dff;
+      --ok: #3ecf8e;
+      --warn: #f2b84b;
+      --bad: #f06b6b;
+      --vio: #a78bfa;
+      --code: #0a1424;
+      --rad: 12px;
+      --side: 310px;
+      --mono:
+        ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono",
+        "DejaVu Sans Mono", monospace;
+      --sans:
+        system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+        "DejaVu Sans", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 70px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.75;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    a {
+      color: var(--acc);
+    }
+
+    #progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0;
+      background: linear-gradient(90deg, var(--acc), var(--acc2));
+      z-index: 1000;
+    }
+
+    #topbar {
+      display: none;
+      position: fixed;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--line);
+      z-index: 900;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+    }
+
+    #topbar .ttl {
+      font-weight: 600;
+      color: var(--hd);
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn {
+      background: var(--card2);
+      color: var(--tx);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--acc);
+    }
+
+    .btn:focus-visible,
+    a:focus-visible,
+    summary:focus-visible,
+    input:focus-visible,
+    .opt:focus-visible {
+      outline: 3px solid var(--acc2);
+      outline-offset: 2px;
+    }
+
+    #burger {
+      width: 44px;
+      height: 40px;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    #sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--side);
+      background: var(--bg2);
+      border-right: 1px solid var(--line);
+      overflow-y: auto;
+      z-index: 950;
+      padding: 18px 16px 40px;
+      transition: transform 0.25s;
+    }
+
+    #sidebar .brand {
+      font-weight: 700;
+      color: var(--hd);
+      font-size: 18px;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+
+    #sidebar .brand small {
+      display: block;
+      color: var(--acc);
+      font-weight: 500;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #search {
+      width: 100%;
+      margin: 14px 0 6px;
+      padding: 10px 12px;
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--tx);
+      font: inherit;
+      font-size: 15px;
+    }
+
+    #results {
+      display: none;
+      margin: 6px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code);
+      max-height: 300px;
+      overflow: auto;
+    }
+
+    #results a {
+      display: block;
+      padding: 8px 10px;
+      text-decoration: none;
+      color: var(--tx);
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    #results a b {
+      color: var(--acc);
+      display: block;
+      font-size: 13px;
+    }
+
+    #results a:last-child {
+      border-bottom: 0;
+    }
+
+    #results a:hover {
+      background: var(--card2);
+    }
+
+    .pg {
+      font-size: 13px;
+      color: var(--tx2);
+      margin: 6px 0 10px;
+    }
+
+    .pgbar {
+      height: 6px;
+      background: var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .pgbar i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--ok);
+    }
+
+    #toc details {
+      margin: 6px 0;
+      border: 0;
+    }
+
+    #toc summary {
+      cursor: pointer;
+      color: var(--hd);
+      font-weight: 600;
+      font-size: 15px;
+      padding: 6px 4px;
+      list-style: none;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      line-height: 1.35;
+    }
+
+    #toc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    #toc summary::before {
+      content: "\25B8";
+      color: var(--acc);
+      transition: transform 0.15s;
+    }
+
+    #toc details[open]>summary::before {
+      transform: rotate(90deg);
+    }
+
+    #toc a {
+      display: flex;
+      gap: 8px;
+      padding: 5px 8px 5px 22px;
+      color: var(--tx2);
+      text-decoration: none;
+      font-size: 14px;
+      line-height: 1.4;
+      border-left: 2px solid var(--line);
+      margin-left: 8px;
+    }
+
+    #toc a:hover {
+      color: var(--hd);
+    }
+
+    #toc a.active {
+      color: var(--acc);
+      border-left-color: var(--acc);
+      background: rgba(63, 193, 217, 0.07);
+    }
+
+    #toc a .ck {
+      margin-left: auto;
+      color: var(--ok);
+      opacity: 0;
+    }
+
+    #toc a.done .ck {
+      opacity: 1;
+    }
+
+    #toc .extra a {
+      padding-left: 12px;
+      border-left: 0;
+      margin-left: 0;
+    }
+
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 940;
+    }
+
+    main {
+      margin-left: var(--side);
+      padding: 40px 28px 100px;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      padding: 34px 28px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #102342, #0d1a30 60%, #0f2b3a);
+      margin-bottom: 36px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      color: var(--hd);
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 6px 0;
+      color: var(--tx2);
+    }
+
+    .hero .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      font-size: 13px;
+      color: var(--acc);
+      background: rgba(63, 193, 217, 0.08);
+    }
+
+    .topic-head,
+    .ref-head {
+      margin: 70px 0 20px;
+      padding-top: 26px;
+      border-top: 1px solid var(--line);
+    }
+
+    .topic-head .num,
+    .ref-head .num {
+      color: var(--acc);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .topic-head h2,
+    .ref-head h2 {
+      font-size: 32px;
+      color: var(--hd);
+      margin: 4px 0 8px;
+      line-height: 1.25;
+    }
+
+    .topic-head p,
+    .ref-head p {
+      color: var(--tx2);
+      margin: 0;
+    }
+
+    .chap {
+      margin: 38px 0;
+      padding-top: 6px;
+    }
+
+    .chap>h3 {
+      font-size: 25px;
+      color: var(--hd);
+      margin: 0 0 14px;
+      line-height: 1.3;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chap h4 {
+      font-size: 19px;
+      color: var(--acc2);
+      margin: 28px 0 8px;
+      line-height: 1.35;
+    }
+
+    .chap h5 {
+      font-size: 16px;
+      color: var(--hd);
+      margin: 20px 0 6px;
+    }
+
+    p {
+      margin: 12px 0;
+    }
+
+    ul,
+    ol {
+      padding-left: 24px;
+      margin: 10px 0;
+    }
+
+    li {
+      margin: 5px 0;
+    }
+
+    strong {
+      color: var(--hd);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      background: var(--code);
+      border: 1px solid var(--line);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #9ee7f3;
+      word-break: break-word;
+    }
+
+    pre {
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 14px 0;
+      color: #cfe3ff;
+    }
+
+    pre code {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    pre .k {
+      color: #7fb7ff;
+    }
+
+    pre .c {
+      color: #6f86a8;
+    }
+
+    pre .s {
+      color: #9be3b0;
+    }
+
+    .co {
+      border-left: 4px solid var(--acc);
+      background: var(--card);
+      border-radius: 0 var(--rad) var(--rad) 0;
+      padding: 12px 18px;
+      margin: 18px 0;
+    }
+
+    .co>.lb {
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .co p:first-of-type {
+      margin-top: 2px;
+    }
+
+    .co p:last-child,
+    .co ul:last-child {
+      margin-bottom: 2px;
+    }
+
+    .co.why {
+      border-color: var(--vio);
+    }
+
+    .co.why .lb {
+      color: var(--vio);
+    }
+
+    .co.simple {
+      border-color: var(--ok);
+    }
+
+    .co.simple .lb {
+      color: var(--ok);
+    }
+
+    .co.tech {
+      border-color: var(--acc2);
+    }
+
+    .co.tech .lb {
+      color: var(--acc2);
+    }
+
+    .co.mis {
+      border-color: var(--bad);
+    }
+
+    .co.mis .lb {
+      color: var(--bad);
+    }
+
+    .co.exam {
+      border-color: var(--warn);
+    }
+
+    .co.exam .lb {
+      color: var(--warn);
+    }
+
+    .co.ex {
+      border-color: var(--acc);
+    }
+
+    .co.ex .lb {
+      color: var(--acc);
+    }
+
+    .tw {
+      overflow-x: auto;
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    th,
+    td {
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: var(--card2);
+      color: var(--hd);
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    td:first-child {
+      color: var(--hd);
+      font-weight: 600;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--rad);
+      padding: 12px 16px;
+    }
+
+    .card h5 {
+      margin-top: 4px;
+    }
+
+    figure {
+      margin: 22px 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--rad);
+      padding: 14px 12px 10px;
+    }
+
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      font-size: 14px;
+      color: var(--tx2);
+      margin-top: 10px;
+      padding: 0 6px;
+      line-height: 1.55;
+    }
+
+    figcaption b {
+      color: var(--acc);
+    }
+
+    .tip {
+      min-height: 48px;
+      margin: 10px 6px 4px;
+      padding: 10px 14px;
+      background: var(--code);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--tx);
+    }
+
+    .tip b {
+      color: var(--acc);
+    }
+
+    svg text {
+      font-family: var(--sans);
+    }
+
+    .hit {
+      cursor: pointer;
+    }
+
+    .hit:hover rect,
+    .hit:hover ellipse,
+    .hit:hover polygon,
+    .hit:focus rect {
+      stroke: var(--warn) !important;
+    }
+
+    .s-t {
+      fill: var(--tx);
+      font-size: 14px;
+    }
+
+    .s-h {
+      fill: var(--hd);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .s-m {
+      fill: var(--tx2);
+      font-size: 12.5px;
+    }
+
+    .s-a {
+      fill: var(--acc);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .s-b {
+      fill: #1a2f52;
+      stroke: #35588f;
+      stroke-width: 1.5;
+    }
+
+    .s-b2 {
+      fill: #10404c;
+      stroke: #2c8a9d;
+      stroke-width: 1.5;
+    }
+
+    .s-b3 {
+      fill: #2e2655;
+      stroke: #7a63c7;
+      stroke-width: 1.5;
+    }
+
+    .s-b4 {
+      fill: #4a3a14;
+      stroke: #c9962c;
+      stroke-width: 1.5;
+    }
+
+    .s-b5 {
+      fill: #143d2c;
+      stroke: #2fa06f;
+      stroke-width: 1.5;
+    }
+
+    .s-b6 {
+      fill: #4b1f27;
+      stroke: #c25563;
+      stroke-width: 1.5;
+    }
+
+    .s-l {
+      stroke: #6f8fbf;
+      stroke-width: 1.6;
+      fill: none;
+    }
+
+    .s-d {
+      stroke: #6f8fbf;
+      stroke-width: 1.4;
+      fill: none;
+      stroke-dasharray: 5 4;
+    }
+
+    .s-f {
+      fill: #6f8fbf;
+    }
+
+    .s-n {
+      fill: none;
+      stroke: #35588f;
+      stroke-width: 1.4;
+    }
+
+    .pn {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 30px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--line);
+      flex-wrap: wrap;
+    }
+
+    .pn .btn {
+      flex: 1 1 150px;
+      text-align: center;
+    }
+
+    .done-btn {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .done-btn.on {
+      background: var(--ok);
+      color: #04130c;
+    }
+
+    details.ex {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      margin: 14px 0;
+      padding: 0;
+    }
+
+    details.ex>summary {
+      cursor: pointer;
+      padding: 11px 16px;
+      font-weight: 600;
+      color: var(--hd);
+      list-style: none;
+    }
+
+    details.ex>summary::before {
+      content: "+ ";
+      color: var(--acc);
+      font-weight: 700;
+    }
+
+    details.ex[open]>summary::before {
+      content: "\2212  ";
+    }
+
+    details.ex>div {
+      padding: 0 16px 12px;
+    }
+
+    .quiz {
+      margin: 20px 0;
+    }
+
+    .qs {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--rad);
+      padding: 14px 18px;
+      margin: 18px 0;
+    }
+
+    .qs .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .qs .qn {
+      font-weight: 700;
+      color: var(--acc);
+    }
+
+    .qs .qt {
+      font-size: 12.5px;
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      border-radius: 99px;
+      padding: 0 9px;
+    }
+
+    .qs .qq {
+      color: var(--hd);
+      margin: 6px 0 10px;
+      white-space: pre-line;
+    }
+
+    .opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      color: var(--tx);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin: 7px 0;
+      font: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      line-height: 1.5;
+    }
+
+    .opt:hover:not(:disabled) {
+      border-color: var(--acc);
+    }
+
+    .opt.right {
+      border-color: var(--ok);
+      background: rgba(62, 207, 142, 0.1);
+    }
+
+    .opt.wrong {
+      border-color: var(--bad);
+      background: rgba(240, 107, 107, 0.1);
+    }
+
+    .opt .why {
+      display: block;
+      font-size: 14.5px;
+      color: var(--tx2);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .qs .exp {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--code);
+      border-radius: 8px;
+      font-size: 15.5px;
+    }
+
+    .qs.shown .exp {
+      display: block;
+    }
+
+    .qs .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .score {
+      position: sticky;
+      top: 8px;
+      z-index: 5;
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    #totop {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: none;
+      z-index: 800;
+      font-size: 20px;
+      padding: 0;
+    }
+
+    .gl dt {
+      color: var(--hd);
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .gl dd {
+      margin: 2px 0 0 0;
+      color: var(--tx);
+    }
+
+    #glq {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--code);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--tx);
+      font: inherit;
+      margin: 8px 0;
+    }
+
+    .foot {
+      margin-top: 60px;
+      color: var(--tx2);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+
+    @media (max-width: 980px) {
+      :root {
+        --side: 300px;
+      }
+
+      #topbar {
+        display: flex;
+      }
+
+      #sidebar {
+        transform: translateX(-102%);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+      }
+
+      body.menu #sidebar {
+        transform: none;
+      }
+
+      body.menu #overlay {
+        display: block;
+      }
+
+      main {
+        margin-left: 0;
+        padding: 84px 14px 90px;
+      }
+
+      .hero h1 {
+        font-size: 27px;
+      }
+
+      .topic-head h2 {
+        font-size: 26px;
+      }
+
+      .chap>h3 {
+        font-size: 22px;
+      }
+
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        font-size: 16.5px;
+      }
+    }
+
+    @media (max-width: 520px) {
+
+      th,
+      td {
+        padding: 7px 8px;
+        font-size: 14px;
+      }
+
+      pre {
+        font-size: 13px;
+        padding: 10px 12px;
+      }
+    }
+
+    @media print {
+
+      #sidebar,
+      #topbar,
+      #progress,
+      #totop,
+      .pn,
+      .done-btn {
+        display: none !important;
+      }
+
+      main {
+        margin: 0;
+      }
+
+      body {
+        background: #fff;
+        color: #000;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100"></div>
+  <header id="topbar">
+    <button class="btn" id="burger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sidebar">
+      &#9776;
+    </button>
+    <span class="ttl">NSCT 2027 &middot; Computer Networks</span>
+  </header>
+  <div id="overlay"></div>
+  <nav id="sidebar" aria-label="Table of contents">
+    <div class="brand">
+      <small>NSCT 2027 &middot; Part 01</small>Computer Networks Study Guide
+    </div>
+    <input id="search" type="search" placeholder="Search concepts..." aria-label="Search concepts" autocomplete="off" />
+    <div id="results" role="listbox" aria-label="Search results"></div>
+    <div class="pg">
+      <span id="pgtxt">0 of 0 chapters complete</span>
+      <div class="pgbar"><i id="pgfill"></i></div>
+    </div>
+    <div id="toc"></div>
+  </nav>
+  <button class="btn" id="totop" aria-label="Back to top">&#8593;</button>
+  <main id="main">
+    <div class="wrap">
+      <header class="hero" id="top">
+        <div class="tag" style="margin-bottom:10px">National Skill Competency Test 2027 &middot; IT Graduates</div>
+        <h1>Computer Networks and Cloud Computing<br />Complete Study Material, Part 01</h1>
+        <p>Topics 1 to 5 of 10: <strong>Data Communication</strong>, <strong>Computer Networks</strong>, <strong>Data
+            Link Layer</strong>, <strong>Network Layer</strong> and <strong>Transport Layer</strong>.</p>
+        <p>Every lesson starts with the WHY, explains in simple words, then goes deep: mechanisms, mathematics, worked
+          examples, comparisons, exam traps and MCQs. Diagrams are inline SVG, so this file works fully offline.</p>
+        <p>Examples cover home Wi-Fi, campus and enterprise networks, data centres, video streaming and gaming, and also
+          <strong>LLM APIs, AI agents, RAG applications and distributed model training</strong>, with Fedora Linux labs
+          you can run for free.</p>
+        <div class="tags"><span class="tag">1 of 5 topics built</span><span class="tag">Interactive MCQs</span><span
+            class="tag">Worked numericals</span><span class="tag">Linux labs</span><span class="tag">Works
+            offline</span></div>
+        <h5 style="margin-top:20px">How to use this guide</h5>
+        <ol>
+          <li>Read each chapter in order. The purple, green, blue and yellow boxes hold the reason it exists, the simple
+            explanation, the technical detail and the exam traps.</li>
+          <li>Redo every worked example on paper before opening the solution steps. Calculation speed is a large part of
+            this test.</li>
+          <li>Click the diagrams that say "tap a box". They explain each part.</li>
+          <li>Finish every topic with its MCQ practice. Answer first, then read why each option is right or wrong.</li>
+          <li>Press <strong>Mark chapter complete</strong> when you really understand a chapter. Progress is saved in
+            your browser.</li>
+        </ol>
+      </header>
+      <div class="topic-head" id="t1" data-short="Topic 1: Data Communication">
+        <div class="num">Topic 1 of 10</div>
+        <h2>Data Communication</h2>
+        <p>How bits get from one device to another: what a communication system is, how information becomes signals, how
+          media behave, how fast and how reliably data can move, how many conversations can share a link, and how errors
+          are caught.</p>
+      </div>
+      <section class="chap" id="c1-1" data-title="1.1 Fundamentals of Data Communication">
+        <h3>1.1 Fundamentals of Data Communication</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Two machines that are physically connected still cannot exchange anything useful unless they agree on
+            <strong>what the bits mean</strong>, <strong>how fast to send them</strong> and <strong>when to
+              speak</strong>. Every other topic in networking (addressing, routing, TCP, the Web) stands on top of one
+            simple job: moving bits from here to there reliably and on time. Data communication is the study of that
+            job.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Imagine posting a letter. You write a message (the <em>message</em>), you are the <em>sender</em>, your
+            friend is the <em>receiver</em>, the postal system is the <em>medium</em>, and the shared language and
+            address format are the <em>protocol</em>. Data communication is exactly this, except the letter is
+            electrical voltage, light or radio, and everything must work in microseconds.</p>
+        </div>
+        <h4>Definition and the five components</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span><strong>Data communication</strong> is the
+          exchange of data between two devices through a transmission medium, using a set of agreed rules. A data
+          communication system has five components:<ul>
+            <li><strong>Message</strong>: the information to be sent (text, numbers, images, audio, video).</li>
+            <li><strong>Sender</strong>: the device that creates and transmits the message (computer, phone, sensor,
+              camera).</li>
+            <li><strong>Receiver</strong>: the device that accepts the message.</li>
+            <li><strong>Transmission medium</strong>: the physical path (twisted pair, coax, fibre, air).</li>
+            <li><strong>Protocol</strong>: the set of rules the two ends follow. Without it, two connected devices are
+              like two people speaking different languages over a perfect telephone line.</li>
+          </ul>
+        </div>
+        <figure><svg viewBox="0 0 760 200" role="img" aria-label="Five components of a data communication system">
+            <defs>
+              <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="Sender"
+              data-tip="The device that originates the message: a laptop sending a request, a camera sending video, a sensor sending a reading. It also converts the message into signals the medium can carry.">
+              <rect x="10" y="50" width="150" height="90" rx="10" class="s-b" /><text x="85.0" y="91.0"
+                text-anchor="middle" class="s-h">Sender</text><text x="85.0" y="109.0" text-anchor="middle"
+                class="s-m">creates message</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Receiver"
+              data-tip="The device that receives the signals and converts them back to the message. It must understand the same protocol as the sender.">
+              <rect x="600" y="50" width="150" height="90" rx="10" class="s-b3" /><text x="675.0" y="91.0"
+                text-anchor="middle" class="s-h">Receiver</text><text x="675.0" y="109.0" text-anchor="middle"
+                class="s-m">accepts message</text>
+            </g>
+            <line x1="160" y1="95" x2="600" y2="95" class="s-l" marker-end="url(#arw1)" />
+            <g class="hit" tabindex="0" data-name="Transmission medium"
+              data-tip="The physical path that carries the signals: copper cable, optical fibre or radio waves. It introduces attenuation, distortion and noise (chapter 1.5).">
+              <rect x="250" y="30" width="260" height="50" rx="10" class="s-b2" /><text x="380.0" y="60.0"
+                text-anchor="middle" class="s-h">Transmission medium</text>
+            </g><text x="380" y="112" text-anchor="middle" class="s-m">Message (data as signals)</text>
+            <g class="hit" tabindex="0" data-name="Protocol"
+              data-tip="Agreed rules: the syntax (format), semantics (meaning) and timing (when and how fast). Both devices must follow the same protocol.">
+              <rect x="210" y="150" width="340" height="40" rx="10" class="s-b4" /><text x="380.0" y="175.0"
+                text-anchor="middle" class="s-h">Protocol: rules both ends obey</text>
+            </g>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.1</b> The five components. The protocol spans both ends: it is not a physical part, it
+            is an agreement. Original diagram.</figcaption>
+        </figure>
+        <h4>Characteristics of an effective communication system</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Characteristic</th>
+              <th>Meaning</th>
+              <th>What failure looks like</th>
+            </tr>
+            <tr>
+              <td>Delivery</td>
+              <td>Data arrives at the correct destination, and only there</td>
+              <td>Misrouted or lost data</td>
+            </tr>
+            <tr>
+              <td>Accuracy</td>
+              <td>Data arrives without being altered</td>
+              <td>Corrupted file, wrong bank amount</td>
+            </tr>
+            <tr>
+              <td>Timeliness</td>
+              <td>Data arrives soon enough to be useful, and in the order sent (critical for real-time audio and video)
+              </td>
+              <td>A voice sample arriving 2 seconds late is useless</td>
+            </tr>
+            <tr>
+              <td>Jitter</td>
+              <td>Variation in the delay of successive packets</td>
+              <td>Choppy video even though the average delay is low</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example: jitter is variation, not delay</span>
+          <p>Packets arrive with delays of 100, 100, 100, 100 ms. Average delay is 100 ms, jitter is
+            <strong>zero</strong>. Another stream has delays 20, 180, 20, 180 ms. The average is also 100 ms, but jitter
+            is large. A video call over the second stream stutters. This is why real-time applications buffer packets (a
+            <em>playout buffer</em>): it trades a little extra delay for smoothness.</p>
+        </div>
+        <h4>Data versus information</h4>
+        <p><strong>Data</strong> are raw symbols with no context (for example <code>37</code>).
+          <strong>Information</strong> is data interpreted in context ("patient temperature 37 °C"). A network only
+          moves data; the application gives it meaning.</p>
+        <h4>Protocol elements</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Element</th>
+              <th>Question it answers</th>
+              <th>Example in a network header</th>
+            </tr>
+            <tr>
+              <td>Syntax</td>
+              <td>What is the structure and order of the bits?</td>
+              <td>First 48 bits of an Ethernet frame are the destination MAC address</td>
+            </tr>
+            <tr>
+              <td>Semantics</td>
+              <td>What does each field mean and what action follows?</td>
+              <td>A TTL of 0 means discard the packet</td>
+            </tr>
+            <tr>
+              <td>Timing</td>
+              <td>When should data be sent and how fast?</td>
+              <td>A sender must slow down if the receiver cannot keep up (flow control)</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"Jitter is the same as latency." No: latency is delay; jitter is the <em>variation</em> in delay.</li>
+            <li>"If the cable works, communication works." No: without a shared protocol the bits are meaningless.</li>
+            <li>"Protocol is hardware." No: it is a set of rules, implemented in hardware and software.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Memorise the five components and the three protocol elements (syntax, semantics, timing); both appear as
+            direct questions. Be ready to distinguish jitter from latency and delivery from accuracy with a one-line
+            scenario. Expect "which of the following is NOT a component" style questions.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-2" data-title="1.2 Data Representation: Text, Numbers, Images, Audio and Video">
+        <h3>1.2 Data Representation: Text, Numbers, Images, Audio and Video</h3>
+        <div class="co why"><span class="lb">Why it exists</span>
+          <p>Hardware understands only two states, voltage present or absent. Yet people want to send poems,
+            photographs, songs and films. Every kind of information must therefore be <strong>encoded as bits</strong>,
+            and those bits must then be turned into <strong>signals</strong> a medium can carry. Understanding encoding
+            also explains why files have the sizes they do, and why compression exists.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>A bit is like a light switch: on or off. A character is a short pattern of switches (a code). A picture is
+            a huge grid of coloured dots, each dot described by a number. A sound is a curve measured many times per
+            second, each measurement stored as a number. In the end everything is a long row of switches.</p>
+        </div>
+        <h4>How each kind of data becomes bits</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Data</th>
+              <th>Encoding idea</th>
+              <th>Key facts</th>
+            </tr>
+            <tr>
+              <td>Text</td>
+              <td>Each character is assigned a numeric code</td>
+              <td>ASCII: 7 bits (128 characters), usually stored in 8. Unicode covers all scripts; UTF-8 uses 1 to 4
+                bytes per character and keeps ASCII as 1 byte. Urdu, Pashto and Chinese text need Unicode.</td>
+            </tr>
+            <tr>
+              <td>Numbers</td>
+              <td>Converted directly to binary, not stored as text characters</td>
+              <td>25 in decimal is 11001 in binary. Storing "25" as two ASCII characters needs 16 bits; as a binary
+                integer it needs 5.</td>
+            </tr>
+            <tr>
+              <td>Images</td>
+              <td>A grid of pixels; each pixel has a colour value</td>
+              <td>24-bit colour: 8 bits each for red, green, blue. Resolution times colour depth gives the raw size.
+              </td>
+            </tr>
+            <tr>
+              <td>Audio</td>
+              <td>Sample the sound wave at regular intervals; quantise each sample to a fixed number of bits</td>
+              <td>Sampling rate must be at least twice the highest frequency (Nyquist sampling). Telephone: 8000
+                samples/s. CD: 44 100 samples/s.</td>
+            </tr>
+            <tr>
+              <td>Video</td>
+              <td>A sequence of images (frames) plus audio</td>
+              <td>Typical 24 to 60 frames per second; raw video is enormous, so codecs (H.264, H.265, AV1) compress it.
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 1: raw size of an image</span>
+          <p>A 1024 × 768 image with 24-bit colour.</p>
+          <ol>
+            <li>Pixels = 1024 × 768 = 786 432.</li>
+            <li>Bits = 786 432 × 24 = 18 874 368 bits.</li>
+            <li>Bytes = 18 874 368 / 8 = 2 359 296 bytes ≈ <strong>2.36 MB</strong>.</li>
+          </ol>
+          <p>A 10-second raw video at 30 frames/s of this size would be 300 × 2.36 MB ≈ 708 MB. This is why compression
+            is unavoidable for video streaming.</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 2: digital audio data rates</span>
+          <ol>
+            <li><strong>Telephone voice</strong>: human speech is limited to about 4 kHz, so sampling at 2 × 4 = 8 kHz
+              is enough. 8000 samples/s × 8 bits = <strong>64 kbps</strong> (the classic DS0 channel).</li>
+            <li><strong>CD stereo</strong>: 44 100 samples/s × 16 bits × 2 channels = <strong>1 411 200 bps ≈ 1.41
+                Mbps</strong>.</li>
+            <li>One minute of CD audio = 1.4112 × 10⁶ × 60 / 8 ≈ <strong>10.6 MB</strong>.</li>
+          </ol>
+        </div>
+        <h4>Analog versus digital data and signals</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span><strong>Data</strong> can be analog
+          (continuous values, such as a voice or temperature) or digital (discrete values, such as characters). A
+          <strong>signal</strong> is the electromagnetic representation actually sent, and it can also be analog
+          (continuously varying) or digital (a few discrete levels). All four combinations occur:<ul>
+            <li>Digital data on a digital signal: <em>line coding</em> (Ethernet).</li>
+            <li>Digital data on an analog signal: <em>modulation</em> (Wi-Fi, ADSL, 4G/5G).</li>
+            <li>Analog data on a digital signal: <em>digitisation</em> (a phone call carried over a digital trunk).</li>
+            <li>Analog data on an analog signal: AM/FM radio.</li>
+          </ul>
+        </div>
+        <div class="tw">
+          <table>
+            <tr>
+              <th></th>
+              <th>Analog signal</th>
+              <th>Digital signal</th>
+            </tr>
+            <tr>
+              <td>Values</td>
+              <td>Infinite, continuous range</td>
+              <td>Finite set of discrete levels (often 2)</td>
+            </tr>
+            <tr>
+              <td>Noise behaviour</td>
+              <td>Noise adds up and cannot be fully removed</td>
+              <td>A repeater can regenerate a clean copy if noise stays below the decision threshold</td>
+            </tr>
+            <tr>
+              <td>Typical use</td>
+              <td>Radio, old telephone lines</td>
+              <td>Computers, modern networks</td>
+            </tr>
+            <tr>
+              <td>Hardware</td>
+              <td>Amplifiers</td>
+              <td>Repeaters / regenerators</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"Digital data always travels as a digital signal." No: Wi-Fi sends digital data using an analog carrier
+              wave.</li>
+            <li>"Digital is always higher quality." Digital is more noise-tolerant, but quality depends on sampling
+              rate, bit depth and compression.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Numerical questions often hide a data-size or data-rate calculation: pixels × colour depth, sampling rate ×
+            bits × channels. Convert bits to bytes (÷ 8) carefully. Know ASCII is 7 bits (8 stored), and that the
+            Nyquist <em>sampling</em> rule (sample at ≥ 2 f<sub>max</sub>) is different from the Nyquist
+            <em>bit-rate</em> theorem of chapter 1.7.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-3" data-title="1.3 Signals: Analog and Digital, Sine Waves, Bit Rate and Baud Rate">
+        <h3>1.3 Signals: Analog and Digital, Sine Waves, Bit Rate and Baud Rate</h3>
+        <div class="co why"><span class="lb">Why it exists</span>
+          <p>A medium cannot carry "bits" directly; it carries physical quantities such as voltage, light intensity or
+            radio waves. To design links we must describe those signals precisely: how big, how fast they oscillate, how
+            long one cycle takes. These properties decide how much data a link can carry and how far.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Think of a wave on a rope. How high it rises is its <em>amplitude</em>. How many waves pass per second is
+            its <em>frequency</em>. Time for one full wave is the <em>period</em>. Where the wave starts is its
+            <em>phase</em>. Any signal is built by adding such waves together.</p>
+        </div>
+        <h4>Periodic and non-periodic signals</h4>
+        <p>A <strong>periodic</strong> signal repeats the same pattern every period T. A <strong>non-periodic</strong>
+          signal never repeats exactly (speech, a one-time pulse). The <strong>sine wave</strong> is the simplest
+          periodic signal, and by Fourier analysis <em>every</em> periodic signal is a sum of sine waves of different
+          frequencies. That is why a signal has a frequency range (a bandwidth).</p>
+        <figure><svg viewBox="0 0 620 210" role="img" aria-label="A sine wave with amplitude, period and phase marked">
+            <defs>
+              <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <line x1="30" y1="100" x2="600" y2="100" class="s-l" />
+            <path d="M40 100 C 80 20, 120 20, 160 100 S 240 180, 280 100 S 360 20, 400 100 S 480 180, 520 100"
+              class="s-n" />
+            <g class="hit" tabindex="0" data-name="Amplitude"
+              data-tip="Peak height of the wave, measured in volts (or amps, watts). Larger amplitude means more signal power. Attenuation reduces amplitude as the signal travels.">
+              <rect x="60" y="150" width="150" height="44" rx="10" class="s-b" /><text x="135.0" y="177.0"
+                text-anchor="middle" class="s-h">Amplitude A</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Period T"
+              data-tip="Time of one complete cycle, in seconds. Frequency is its reciprocal: f = 1/T. A 20 ms period is a 50 Hz signal.">
+              <rect x="240" y="150" width="150" height="44" rx="10" class="s-b2" /><text x="315.0" y="177.0"
+                text-anchor="middle" class="s-h">Period T</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Phase"
+              data-tip="The position of the wave relative to time zero, measured in degrees or radians. Two waves with the same frequency can be shifted by a phase. Phase shift keying (PSK) encodes bits in phase.">
+              <rect x="420" y="150" width="150" height="44" rx="10" class="s-b3" /><text x="495.0" y="177.0"
+                text-anchor="middle" class="s-h">Phase φ</text>
+            </g>
+            <line x1="160" y1="28" x2="400" y2="28" class="s-d" marker-end="url(#arw2)" /><text x="280" y="20"
+              text-anchor="middle" class="s-a">one period T</text>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.2</b> A sine wave s(t) = A sin(2πft + φ). Tap the boxes for each property. Original
+            diagram.</figcaption>
+        </figure>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Property</th>
+              <th>Unit</th>
+              <th>Meaning</th>
+            </tr>
+            <tr>
+              <td>Amplitude A</td>
+              <td>volt</td>
+              <td>Strength of the signal</td>
+            </tr>
+            <tr>
+              <td>Frequency f</td>
+              <td>hertz (cycles/s)</td>
+              <td>Rate of repetition; high f means fast change</td>
+            </tr>
+            <tr>
+              <td>Period T</td>
+              <td>second</td>
+              <td>T = 1/f</td>
+            </tr>
+            <tr>
+              <td>Phase φ</td>
+              <td>degree / radian</td>
+              <td>Shift of the wave at time 0</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 3: frequency and period</span>
+          <ol>
+            <li>T = 20 ms = 0.02 s, so f = 1/0.02 = <strong>50 Hz</strong> (mains frequency in Pakistan).</li>
+            <li>T = 100 µs = 10⁻⁴ s, so f = <strong>10 kHz</strong>.</li>
+            <li>f = 2.4 GHz (Wi-Fi), so T = 1/(2.4 × 10⁹) = <strong>0.417 ns</strong>.</li>
+            <li>A signal that never changes has f = 0 (DC); a signal that changes instantly has an infinite frequency
+              component. <em>Sharp edges need high-frequency content.</em></li>
+          </ol>
+        </div>
+        <h4>Bit rate versus baud rate</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span><strong>Baud rate</strong> (symbol rate) is
+          the number of <em>signal elements</em> sent per second. <strong>Bit rate</strong> is the number of
+          <em>bits</em> sent per second. If each signal element can take one of L distinct states, it carries
+          log<sub>2</sub> L bits:<div
+            style="background:var(--code);border-radius:8px;padding:10px 14px;text-align:center;margin:10px 0">Bit rate
+            = Baud rate × log<sub>2</sub> L</div>They are equal only when L = 2 (one bit per element). Using more levels
+          raises the bit rate without raising the baud rate, but the levels must remain distinguishable in the presence
+          of noise.</div>
+        <div class="co ex"><span class="lb">Worked example 4: baud versus bit rate</span>
+          <ol>
+            <li>A modem sends 2400 baud with 16 distinct signal states. Bits per element = log<sub>2</sub> 16 = 4. Bit
+              rate = 2400 × 4 = <strong>9600 bps</strong>.</li>
+            <li>A line signals at 1 Mbaud with 4 levels (2 bits per element): bit rate = <strong>2 Mbps</strong>.</li>
+            <li>Reverse question: a link carries 56 kbps using 3 bits per element. Baud = 56 000 / 3 ≈ 18 667 baud.</li>
+          </ol>
+        </div>
+        <h4>Bit length</h4>
+        <p>One bit occupies a time (bit duration = 1 / bit rate) and therefore a physical length on the wire:
+          <strong>bit length = propagation speed × bit duration</strong>.</p>
+        <div class="co ex"><span class="lb">Worked example 5: how long is a bit?</span>
+          <ol>
+            <li>Bit rate 100 Mbps gives bit duration = 1/10⁸ = 10 ns.</li>
+            <li>Signal speed in copper or fibre ≈ 2 × 10⁸ m/s.</li>
+            <li>Bit length = 2 × 10⁸ × 10⁻⁸ = <strong>2 m</strong>.</li>
+            <li>At 1 Mbps the bit would be 200 m long; at 10 Gbps it is 2 cm. Faster links pack bits closer together.
+              This is why a long fast link holds millions of bits "in flight" (the bandwidth-delay product, chapter
+              1.6).</li>
+          </ol>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"Baud rate equals bit rate." Only for two-level signalling.</li>
+            <li>"Higher frequency means a stronger signal." Frequency is rate of change; amplitude is strength.</li>
+            <li>"A bit is a fixed length." Its length depends on the bit rate and the medium.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Frequent items: f = 1/T conversions (watch ms, µs, ns), bit rate = baud × log<sub>2</sub> L, and bit length
+            = speed × bit duration. Questions often give baud and levels and ask for bit rate, or the reverse. Keep
+            units consistent.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-4" data-title="1.4 Transmission Modes, Synchronisation and Bandwidth">
+        <h3>1.4 Transmission Modes, Synchronisation and Bandwidth</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Links differ in who may talk, how many bits move at once, how the receiver knows where each bit starts, and
+            how the channel is shared among signals. Each choice trades cost, speed and complexity, and each one maps to
+            a real technology you use daily (USB, Ethernet, Wi-Fi, cable TV).</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>A road: one lane one way (simplex), a single lane shared by alternating traffic (half-duplex), or a two-way
+            road (full-duplex). Bits can travel side by side on many lanes (parallel) or single file (serial). Receivers
+            must know when a car starts, either by a signal at the start of every car (asynchronous) or by everyone
+            following the same clock (synchronous).</p>
+        </div>
+        <h4>Direction of flow</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Mode</th>
+              <th>Direction</th>
+              <th>Examples</th>
+              <th>Notes</th>
+            </tr>
+            <tr>
+              <td>Simplex</td>
+              <td>One way only</td>
+              <td>Keyboard to computer, TV/radio broadcast</td>
+              <td>The full bandwidth serves one direction</td>
+            </tr>
+            <tr>
+              <td>Half-duplex</td>
+              <td>Both directions, one at a time</td>
+              <td>Walkie-talkie, old hub-based Ethernet, Wi-Fi radio (per radio)</td>
+              <td>Needs turn-taking; collisions possible</td>
+            </tr>
+            <tr>
+              <td>Full-duplex</td>
+              <td>Both directions at the same time</td>
+              <td>Telephone call, switched Ethernet</td>
+              <td>Doubles usable capacity (each direction has full rate)</td>
+            </tr>
+          </table>
+        </div>
+        <h4>Serial versus parallel transmission</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th></th>
+              <th>Parallel</th>
+              <th>Serial</th>
+            </tr>
+            <tr>
+              <td>How</td>
+              <td>n bits at once on n wires</td>
+              <td>One bit after another on one channel</td>
+            </tr>
+            <tr>
+              <td>Speed per clock</td>
+              <td>n bits per clock</td>
+              <td>1 bit per clock, but clocks can be extremely fast</td>
+            </tr>
+            <tr>
+              <td>Problems</td>
+              <td>Skew (bits arrive at slightly different times), crosstalk between wires, costly cables</td>
+              <td>Needs a clock recovery scheme</td>
+            </tr>
+            <tr>
+              <td>Distance</td>
+              <td>Short (inside a computer, old printer ports)</td>
+              <td>Long (USB, SATA, PCIe lanes, Ethernet, fibre)</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Parallel looks faster but gets worse as speed and distance rise, because the wires disagree about timing.
+            Modern high-speed links therefore use serial lanes, and combine several lanes when more speed is needed
+            (PCIe x16).</p>
+        </div>
+        <h4>Synchronisation: asynchronous, synchronous and isochronous</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <ul>
+            <li><strong>Asynchronous</strong>: data is sent one byte at a time. Each byte is wrapped by a <em>start
+                bit</em> (0) and one or more <em>stop bits</em> (1). The idle line is 1, so the falling edge of the
+              start bit alerts the receiver, which then samples the following bits using its own clock. Gaps between
+              bytes can be of any length. Clocks only need to agree roughly <em>within one byte</em>. Cost: overhead.
+            </li>
+            <li><strong>Synchronous</strong>: bits are sent as a continuous stream grouped into large frames, with no
+              gaps. Sender and receiver stay in step using a shared clock or a clock recovered from the data. Low
+              overhead and high speed, but needs a framing method to find where the data starts (chapter 3).</li>
+            <li><strong>Isochronous</strong>: data must be delivered at <em>regular intervals with bounded delay</em>.
+              Needed for real-time media: a video at 30 frames/s must deliver a frame every 33.3 ms. It is a timing
+              guarantee rather than a bit-level scheme (examples: USB isochronous transfers, ATM CBR).</li>
+          </ul>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 6: overhead of asynchronous transmission</span>
+          <ol>
+            <li>Each byte sent with 1 start bit and 1 stop bit uses 8 + 2 = 10 bits.</li>
+            <li>Overhead = 2 / 10 = <strong>20%</strong>. Efficiency = 80%.</li>
+            <li>On a 9600 bps line only 9600 × 0.8 = <strong>7680 data bps</strong> (960 bytes/s) are useful.</li>
+            <li>With 1 start bit, 1 parity bit and 2 stop bits the frame is 12 bits: efficiency = 8/12 ≈ 66.7%.</li>
+            <li>A synchronous frame carrying 1500 bytes with 18 bytes of framing is 1500/1518 ≈ <strong>98.8%</strong>
+              efficient. This is why high-speed links use synchronous framing.</li>
+          </ol>
+        </div>
+        <h4>Baseband versus broadband</h4>
+        <p><strong>Baseband</strong>: the <em>entire</em> bandwidth of the medium is used by one digital signal at a
+          time (Ethernet over a cable). <strong>Broadband</strong>: the bandwidth is divided into channels (by
+          frequency) so that several signals share the medium simultaneously, usually using modulation (cable TV, ADSL).
+          In everyday speech, "broadband Internet" just means fast Internet; the technical meaning is about dividing the
+          channel.</p>
+        <h4>The several meanings of bandwidth</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Meaning</th>
+              <th>Unit</th>
+              <th>Where used</th>
+            </tr>
+            <tr>
+              <td>Analog bandwidth: range of frequencies a signal occupies or a channel passes, B = f<sub>high</sub> −
+                f<sub>low</sub></td>
+              <td>Hz</td>
+              <td>Signals, filters, Nyquist and Shannon formulas</td>
+            </tr>
+            <tr>
+              <td>Digital bandwidth: maximum bit rate of a link</td>
+              <td>bps</td>
+              <td>Link specifications ("100 Mbps")</td>
+            </tr>
+            <tr>
+              <td>Throughput (not bandwidth): bit rate actually achieved</td>
+              <td>bps</td>
+              <td>Measured performance</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 7: analog bandwidth</span>
+          <p>A telephone channel passes 300 Hz to 3400 Hz. B = 3400 − 300 = <strong>3100 Hz</strong> (usually rounded to
+            about 3 to 4 kHz). A TV channel of 6 MHz placed at 54 to 60 MHz has B = 6 MHz.</p>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"Half-duplex means half the speed." It means one direction at a time; the speed in each turn is full.
+            </li>
+            <li>"Broadband always means fast." Technically it means a divided channel.</li>
+            <li>"Bandwidth in Hz and in bps are the same." They are different quantities linked by Nyquist and Shannon.
+            </li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Likely items: match a real system to simplex/half/full duplex; asynchronous overhead calculation (start +
+            stop bits); baseband vs broadband definitions; spot the unit when a question says "bandwidth".</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-5" data-title="1.5 Transmission Media, Impairments, Decibels and SNR">
+        <h3>1.5 Transmission Media, Impairments, Decibels and SNR</h3>
+        <div class="co why"><span class="lb">Why it exists</span>
+          <p>A medium is a physical object with limits. Copper warms and radiates, glass absorbs a little light, air
+            carries every nearby radio signal. Signals weaken with distance, spread out and pick up unwanted energy.
+            Choosing a medium means choosing among cost, distance, speed and immunity to interference, and understanding
+            impairments tells you when a repeater or better cable is needed.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Shouting across a field: your voice gets weaker with distance (attenuation), the words smear (distortion),
+            and wind, traffic and other people add sound (noise). A telephone wire, a fibre and a radio each have their
+            own version of the problem.</p>
+        </div>
+        <h4>Guided media</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Medium</th>
+              <th>Construction</th>
+              <th>Strengths and limits</th>
+              <th>Typical use</th>
+            </tr>
+            <tr>
+              <td>UTP (unshielded twisted pair)</td>
+              <td>Pairs of insulated copper wires twisted together</td>
+              <td>Cheap, flexible. Twisting cancels interference (the receiver reads the <em>difference</em> between the
+                two wires). Ethernet limit 100 m per segment. Cat5e: up to 1 Gbps. Cat6: 1 Gbps, 10 Gbps up to about 55
+                m. Cat6a: 10 Gbps to 100 m.</td>
+              <td>Offices, homes, campus LANs</td>
+            </tr>
+            <tr>
+              <td>STP (shielded twisted pair)</td>
+              <td>Twisted pairs plus a metallic shield</td>
+              <td>Better immunity to noise; costlier, thicker, needs correct earthing</td>
+              <td>Industrial or noisy environments</td>
+            </tr>
+            <tr>
+              <td>Coaxial cable</td>
+              <td>Central conductor, insulator, braided shield, outer jacket</td>
+              <td>Higher bandwidth and better shielding than twisted pair; bulky</td>
+              <td>Cable TV, cable broadband, antennas</td>
+            </tr>
+            <tr>
+              <td>Optical fibre</td>
+              <td>Glass or plastic core and cladding; carries light pulses</td>
+              <td>Very high bandwidth, low attenuation, immune to electromagnetic interference, hard to tap.
+                Terminations are costlier.</td>
+              <td>Backbones, data centres, undersea cables, FTTH</td>
+            </tr>
+          </table>
+        </div>
+        <figure><svg viewBox="0 0 760 190" role="img" aria-label="Optical fibre and the types of guided media">
+            <defs>
+              <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="Twisted pair"
+              data-tip="Cheapest option. Twisting makes interference affect both wires equally, so it cancels at the receiver. Standard for office and home Ethernet up to 100 m.">
+              <rect x="10" y="40" width="170" height="110" rx="10" class="s-b" /><text x="95.0" y="91.0"
+                text-anchor="middle" class="s-h">Twisted pair</text><text x="95.0" y="109.0" text-anchor="middle"
+                class="s-m">cheap, 100 m</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Coaxial cable"
+              data-tip="Central copper conductor wrapped in insulation and a braided shield. Good shielding and bandwidth, used for cable TV and broadband.">
+              <rect x="200" y="40" width="170" height="110" rx="10" class="s-b2" /><text x="285.0" y="91.0"
+                text-anchor="middle" class="s-h">Coaxial</text><text x="285.0" y="109.0" text-anchor="middle"
+                class="s-m">shielded, more bandwidth</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Multimode fibre"
+              data-tip="Wide core allows many light paths (modes). Different paths have different lengths, so pulses spread (modal dispersion). Good for hundreds of metres inside buildings and data centres.">
+              <rect x="390" y="40" width="170" height="110" rx="10" class="s-b3" /><text x="475.0" y="91.0"
+                text-anchor="middle" class="s-h">Multimode fibre</text><text x="475.0" y="109.0" text-anchor="middle"
+                class="s-m">50/62.5 µm core</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Single-mode fibre"
+              data-tip="Very narrow core allows essentially one path, so there is little pulse spreading. Used with lasers for tens to hundreds of kilometres: backbones and undersea cables.">
+              <rect x="580" y="40" width="170" height="110" rx="10" class="s-b4" /><text x="665.0" y="91.0"
+                text-anchor="middle" class="s-h">Single-mode fibre</text><text x="665.0" y="109.0" text-anchor="middle"
+                class="s-m">about 9 µm core</text>
+            </g>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.3</b> Guided media compared. Light stays inside the fibre core by total internal
+            reflection, because the core has a higher refractive index than the cladding. Original diagram.</figcaption>
+        </figure>
+        <h4>Fibre: single-mode versus multimode</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th></th>
+              <th>Multimode</th>
+              <th>Single-mode</th>
+            </tr>
+            <tr>
+              <td>Core diameter</td>
+              <td>50 or 62.5 µm</td>
+              <td>about 9 µm</td>
+            </tr>
+            <tr>
+              <td>Light paths</td>
+              <td>Many modes</td>
+              <td>Essentially one</td>
+            </tr>
+            <tr>
+              <td>Dispersion</td>
+              <td>High (modal dispersion)</td>
+              <td>Very low</td>
+            </tr>
+            <tr>
+              <td>Source</td>
+              <td>LED or VCSEL</td>
+              <td>Laser</td>
+            </tr>
+            <tr>
+              <td>Distance</td>
+              <td>Hundreds of metres</td>
+              <td>Tens to hundreds of km</td>
+            </tr>
+            <tr>
+              <td>Cost</td>
+              <td>Cheaper optics</td>
+              <td>Costlier optics</td>
+            </tr>
+          </table>
+        </div>
+        <h4>Unguided media</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Type</th>
+              <th>Range / behaviour</th>
+              <th>Examples</th>
+            </tr>
+            <tr>
+              <td>Radio waves</td>
+              <td>3 kHz to about 1 GHz; omnidirectional; penetrate walls</td>
+              <td>AM/FM radio, mobile cellular bands</td>
+            </tr>
+            <tr>
+              <td>Microwaves</td>
+              <td>1 to 300 GHz; unidirectional; line-of-sight; dish antennas</td>
+              <td>Wi-Fi 2.4/5 GHz, 5G, point-to-point links, satellite</td>
+            </tr>
+            <tr>
+              <td>Infrared</td>
+              <td>Short range; line-of-sight; cannot pass walls</td>
+              <td>TV remote controls</td>
+            </tr>
+            <tr>
+              <td>Satellite</td>
+              <td>GEO at about 35 786 km: wide coverage, RTT ≈ 0.5 s. LEO at about 500 to 1200 km: tens of ms</td>
+              <td>VSAT, Starlink (LEO), GPS</td>
+            </tr>
+          </table>
+        </div>
+        <h4>Transmission impairments</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <ul>
+            <li><strong>Attenuation</strong>: signal energy decreases with distance (heat, absorption). Higher
+              frequencies attenuate more. Fix: amplifiers (analog) or repeaters (digital).</li>
+            <li><strong>Distortion</strong>: the shape of a composite signal changes because its frequency components
+              travel at different speeds (delay distortion).</li>
+            <li><strong>Noise</strong>: unwanted energy: <em>thermal</em> (random motion of electrons),
+              <em>crosstalk</em> (coupling from a neighbouring wire), <em>impulse</em> (spikes from lightning or
+              switching), <em>induced</em> (motors, appliances).</li>
+          </ul>
+        </div>
+        <h4>Decibels and signal-to-noise ratio</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>Powers across a link span many orders of magnitude, so engineers use a logarithmic unit, the
+            <strong>decibel</strong>:
+          <div style="background:var(--code);border-radius:8px;padding:10px 14px;text-align:center;margin:10px 0">dB =
+            10 log<sub>10</sub>(P<sub>2</sub> / P<sub>1</sub>) &nbsp;&nbsp; SNR = P<sub>signal</sub> / P<sub>noise</sub>
+            &nbsp;&nbsp; SNR<sub>dB</sub> = 10 log<sub>10</sub>(SNR)</div>A negative dB value means loss, a positive one
+          means gain. Gains and losses of cascaded segments simply <em>add</em> in dB. Shortcuts: +3 dB ≈ ×2 in power,
+          +10 dB = ×10, +20 dB = ×100, −3 dB ≈ ×½.</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 8: attenuation in dB</span>
+          <ol>
+            <li>Power falls from 100 mW to 25 mW.</li>
+            <li>dB = 10 log<sub>10</sub>(25/100) = 10 log<sub>10</sub>(0.25) = <strong>−6.02 dB</strong>.</li>
+            <li>A cable section loses 2 dB per km. Over 8 km the loss is 16 dB. An amplifier of +16 dB restores the
+              original power.</li>
+            <li>Check by shortcut: −6 dB ≈ two halvings = ¼ = 25 mW. ✔</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 9: SNR</span>
+          <ol>
+            <li>Signal power 10 mW; noise power 1 µW = 0.001 mW.</li>
+            <li>SNR = 10 / 0.001 = 10⁴.</li>
+            <li>SNR<sub>dB</sub> = 10 log<sub>10</sub>(10⁴) = <strong>40 dB</strong>.</li>
+            <li>Reverse: SNR<sub>dB</sub> = 30 gives SNR = 10<sup>30/10</sup> = 10³ = <strong>1000</strong>.</li>
+          </ol>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"3 dB means three times the power." It means about <em>twice</em> the power.</li>
+            <li>"Digital signals are not affected by noise." They are, but a repeater can regenerate them while the
+              noise margin holds.</li>
+            <li>"Fibre is immune to every problem." It still has attenuation and dispersion, but no electromagnetic
+              interference.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Always convert dB to a plain ratio before using it in Shannon's formula. Expect: choose the medium for a
+            scenario (EMI-heavy factory: fibre or STP; 80 m office run: UTP), single-mode vs multimode, why twisting
+            helps, and dB arithmetic (+3 dB, +10 dB).</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-6"
+        data-title="1.6 Data Rate and Performance: Delays, RTT and Bandwidth-Delay Product">
+        <h3>1.6 Data Rate and Performance: Delays, RTT and Bandwidth-Delay Product</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>"How fast is the network?" has many different answers: how many bits per second the link can carry
+            (capacity), how many it actually carries (throughput), and how long one bit takes to arrive (latency).
+            Mixing them up is the number one cause of wrong numerical answers. This chapter separates them and builds
+            the tools to compute each.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>A highway. Number of lanes is bandwidth. Cars per hour actually passing is throughput. Travel time for one
+            car is latency. A wider highway does not make one car arrive sooner; a longer highway does make it later, no
+            matter how many lanes.</p>
+        </div>
+        <h4>Bandwidth, throughput and latency</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Term</th>
+              <th>Meaning</th>
+              <th>Limits it</th>
+            </tr>
+            <tr>
+              <td>Bandwidth (capacity)</td>
+              <td>Maximum rate the link <em>can</em> carry</td>
+              <td>Physics of the medium, equipment</td>
+            </tr>
+            <tr>
+              <td>Throughput</td>
+              <td>Rate actually achieved end to end</td>
+              <td>Slowest link (bottleneck), protocol overhead, loss, congestion, sharing</td>
+            </tr>
+            <tr>
+              <td>Latency</td>
+              <td>Time for data to get from source to destination (one way); RTT is the round trip</td>
+              <td>Distance, queues, processing</td>
+            </tr>
+          </table>
+        </div>
+        <h4>The four delays at every hop</h4>
+        <figure><svg viewBox="0 0 760 200" role="img" aria-label="The four components of nodal delay">
+            <defs>
+              <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="Processing delay"
+              data-tip="Time to examine the packet header, check for errors and choose the output link. Typically microseconds in modern routers.">
+              <rect x="10" y="50" width="170" height="90" rx="10" class="s-b" /><text x="95.0" y="91.0"
+                text-anchor="middle" class="s-h">Processing</text><text x="95.0" y="109.0" text-anchor="middle"
+                class="s-m">d_proc</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Queuing delay"
+              data-tip="Time the packet waits in the output buffer for earlier packets. Varies with traffic and is the main source of jitter. It grows sharply as the load approaches the link capacity.">
+              <rect x="200" y="50" width="170" height="90" rx="10" class="s-b3" /><text x="285.0" y="91.0"
+                text-anchor="middle" class="s-h">Queuing</text><text x="285.0" y="109.0" text-anchor="middle"
+                class="s-m">d_queue</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Transmission delay"
+              data-tip="Time to push all L bits of the packet onto the link at rate R bps. Depends on packet size and link rate, not on distance.">
+              <rect x="390" y="50" width="170" height="90" rx="10" class="s-b2" /><text x="475.0" y="91.0"
+                text-anchor="middle" class="s-h">Transmission</text><text x="475.0" y="109.0" text-anchor="middle"
+                class="s-m">d_trans = L / R</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Propagation delay"
+              data-tip="Time for one bit to travel the length D of the link at signal speed s (about 2 × 10⁸ m/s in cable, 3 × 10⁸ in air). Depends on distance, not on link rate.">
+              <rect x="580" y="50" width="170" height="90" rx="10" class="s-b4" /><text x="665.0" y="91.0"
+                text-anchor="middle" class="s-h">Propagation</text><text x="665.0" y="109.0" text-anchor="middle"
+                class="s-m">d_prop = D / s</text>
+            </g><text x="380" y="175" text-anchor="middle" class="s-m">d_nodal = d_proc + d_queue + d_trans +
+              d_prop</text>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.4</b> Every packet experiences these four delays at every hop. Original diagram.
+          </figcaption>
+        </figure>
+        <div class="co ex"><span class="lb">Worked example 10: transmission and propagation</span>
+          <ol>
+            <li>Packet = 1500 bytes = 12 000 bits. Link rate R = 10 Mbps. Length D = 2000 km = 2 × 10⁶ m.</li>
+            <li>d<sub>trans</sub> = L/R = 12 000 / 10⁷ = <strong>1.2 ms</strong>.</li>
+            <li>d<sub>prop</sub> = D/s = 2 × 10⁶ / 2 × 10⁸ = <strong>10 ms</strong>.</li>
+            <li>Total (ignoring processing and queuing) = 11.2 ms. The last bit leaves at 1.2 ms and then takes 10 ms to
+              arrive.</li>
+            <li>Upgrade the link to 100 Mbps: d<sub>trans</sub> = 0.12 ms, d<sub>prop</sub> still 10 ms. Total = 10.12
+              ms. A tenfold bandwidth upgrade barely changed the delay.</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 11: which delay dominates?</span>
+          <ol>
+            <li>A 5 MB file (4 × 10⁷ bits) over an 8 Mbps link with 20 ms propagation: d<sub>trans</sub> = 5 s.
+              Transmission dominates.</li>
+            <li>A 100-byte request over a 1 Gbps link across 1000 km: d<sub>trans</sub> = 800 / 10⁹ = 0.8 µs;
+              d<sub>prop</sub> = 10⁶ / 2 × 10⁸ = 5 ms. Propagation dominates, so buying more bandwidth is pointless.
+            </li>
+          </ol>
+        </div>
+        <h4>Store-and-forward over several links</h4>
+        <p>A router must receive a whole packet before forwarding it. For N links of equal rate R and a packet of L bits
+          (propagation and queuing ignored), the delay is N·L/R. With P packets sent back to back, the packets are
+          pipelined: total time = (N + P − 1) · L/R.</p>
+        <div class="co ex"><span class="lb">Worked example 12 (challenge): pipelining</span>
+          <ol>
+            <li>Three links in series, each 1 Mbps. Three packets of 12 000 bits are sent back to back.</li>
+            <li>Time to transmit one packet on one link = 12 000 / 10⁶ = 12 ms (one "slot").</li>
+            <li>Packet 1 uses link 1 in slot 1, link 2 in slot 2, link 3 in slot 3. Packet 2 follows one slot behind,
+              packet 3 two slots behind. Packet 3 finishes link 3 at slot 3 + 2 = 5.</li>
+            <li>Total = (N + P − 1) × 12 ms = 5 × 12 = <strong>60 ms</strong>.</li>
+            <li>Common wrong answer: 3 packets × 3 links × 12 = 108 ms, which ignores pipelining.</li>
+          </ol>
+        </div>
+        <h4>Round-trip time and the bandwidth-delay product</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span><strong>RTT</strong> is the time from sending
+          a packet until its reply or acknowledgement returns (≈ 2 × one-way delay plus processing). The
+          <strong>bandwidth-delay product</strong> is the number of bits in flight when the pipe is full:<div
+            style="background:var(--code);border-radius:8px;padding:10px 14px;text-align:center;margin:10px 0">BDP = R ×
+            RTT (round-trip) &nbsp;&nbsp; or &nbsp; R × d<sub>prop</sub> (bits on the wire one way)</div>To keep a link
+          busy, the sender must have about BDP bits sent but not yet acknowledged. A window smaller than the BDP leaves
+          the link idle. This is the reason for sliding windows (chapter 3) and TCP window scaling (chapter 5).</div>
+        <div class="co ex"><span class="lb">Worked example 13: BDP and utilisation</span>
+          <ol>
+            <li>Link 100 Mbps, RTT 40 ms. BDP = 10⁸ × 0.04 = 4 × 10⁶ bits = <strong>500 000 bytes</strong>.</li>
+            <li>A stop-and-wait sender sends one 1500-byte (12 000-bit) packet per RTT: throughput ≈ 12 000 / 0.04 = 300
+              kbps.</li>
+            <li>Utilisation = 0.3 / 100 = <strong>0.3%</strong>. To fill the pipe the sender needs a window of about 500
+              000 / 1500 ≈ 333 packets.</li>
+            <li>A 1 Gbps link with RTT 20 ms: BDP = 2 × 10⁷ bits = 2.5 MB.</li>
+          </ol>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"More bandwidth means lower latency." Only the transmission part shrinks.</li>
+            <li>"Throughput can exceed bandwidth." No: it is bounded by the bottleneck link capacity.</li>
+            <li>"RTT is twice the transmission delay." RTT is twice the one-way <em>latency</em>.</li>
+            <li>Mixing bytes and bits, kilo = 1000 for rates but 1024 for some storage figures.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Core numericals: d<sub>trans</sub> = L/R, d<sub>prop</sub> = D/s, store-and-forward (N + P − 1)L/R, BDP = R
+            × RTT. Convert bytes to bits first and km to metres. State which delay dominates and why. Expect scenario
+            questions like "the user upgrades from 10 Mbps to 100 Mbps but ping stays 80 ms: why?" (propagation and
+            queuing).</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-7" data-title="1.7 Nyquist and Shannon: The Speed Limits of a Channel">
+        <h3>1.7 Nyquist and Shannon: The Speed Limits of a Channel</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Engineers asked a fundamental question: <em>how many bits per second can a given channel carry at
+              most?</em> Without the answer you cannot tell whether a design is wasteful or impossible. Nyquist answered
+            it for an ideal noiseless channel; Shannon answered it for the real, noisy world. Together they are the
+            speed limits of communication.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>A channel with bandwidth B can change its signal at most about 2B times per second (Nyquist). If each
+            change can carry several bits because there are several distinguishable levels, the rate goes up. But noise
+            blurs the levels: the more noise, the fewer levels you can tell apart. Shannon says exactly how far noise
+            limits you, however clever your scheme.</p>
+        </div>
+        <h4>Nyquist bit-rate theorem (noiseless channel)</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>For a noiseless channel of bandwidth B Hz using L signal levels:
+          <div style="background:var(--code);border-radius:8px;padding:10px 14px;text-align:center;margin:10px 0">C = 2
+            × B × log<sub>2</sub> L &nbsp; bps</div>
+          <ul>
+            <li><strong>B</strong>: bandwidth in Hz. <strong>L</strong>: number of signal levels. <strong>C</strong>:
+              maximum bit rate.</li>
+            <li>Why 2B: a low-pass channel of bandwidth B can carry at most 2B independent signal changes per second.
+              Sending faster causes intersymbol interference.</li>
+            <li>Why log<sub>2</sub> L: each signal element selects one of L levels, so it conveys log<sub>2</sub> L
+              bits.</li>
+            <li>The formula suggests unlimited speed by adding levels. In practice noise and receiver sensitivity
+              prevent this: that is Shannon's point.</li>
+          </ul>
+          </p>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 14: Nyquist</span>
+          <ol>
+            <li>B = 3000 Hz, binary signal (L = 2): C = 2 × 3000 × log<sub>2</sub> 2 = <strong>6000 bps</strong>.</li>
+            <li>Same channel with L = 8: C = 2 × 3000 × 3 = <strong>18 000 bps</strong>.</li>
+            <li>How many levels are needed for 265 kbps over a noiseless 20 kHz channel? 265 000 = 2 × 20 000 ×
+              log<sub>2</sub> L, so log<sub>2</sub> L = 6.625 and L = 2<sup>6.625</sup> ≈ 98.7. Levels are chosen as
+              powers of two, so use <strong>L = 128</strong> (7 bits per level), which gives 280 kbps ≥ 265 kbps.</li>
+          </ol>
+        </div>
+        <h4>Shannon capacity (noisy channel)</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <div style="background:var(--code);border-radius:8px;padding:10px 14px;text-align:center;margin:10px 0">C = B
+            × log<sub>2</sub>(1 + SNR) &nbsp; bps</div>
+          <ul>
+            <li><strong>SNR</strong> is the plain power ratio P<sub>signal</sub>/P<sub>noise</sub> (<em>not</em> in dB).
+            </li>
+            <li>It is an <em>upper bound</em>: no coding scheme can reliably exceed it, and with good coding you can
+              approach it. It tells nothing about how many levels to use; Nyquist supplies that.</li>
+            <li>Capacity rises with bandwidth (linearly) and with SNR (only logarithmically): doubling the power adds
+              just B bits/s.</li>
+          </ul>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 15: Shannon</span>
+          <ol>
+            <li>Telephone line: B = 3000 Hz, SNR = 30 dB. Convert: SNR = 10<sup>30/10</sup> = 1000.</li>
+            <li>C = 3000 × log<sub>2</sub>(1 + 1000) = 3000 × log<sub>2</sub> 1001 ≈ 3000 × 9.967 = <strong>29 901 bps ≈
+                30 kbps</strong>. This is why dial-up modems stopped near 33.6 to 56 kbps.</li>
+            <li>B = 1 MHz, SNR = 63: C = 10<sup>6</sup> × log<sub>2</sub> 64 = <strong>6 Mbps</strong>.</li>
+            <li>A 20 MHz Wi-Fi channel with SNR 25 dB: SNR = 316.2; C = 20 × 10<sup>6</sup> × log<sub>2</sub>(317.2) ≈
+              20 × 10<sup>6</sup> × 8.31 ≈ <strong>166 Mbps</strong> per spatial stream (real rates are lower).</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 16 (challenge): both theorems together</span>
+          <p>A channel has B = 1 MHz and SNR = 255. What is the highest bit rate, and how many signal levels are needed
+            to reach it?</p>
+          <ol>
+            <li>Shannon limit: C = 10<sup>6</sup> × log<sub>2</sub>(1 + 255) = 10<sup>6</sup> × 8 = <strong>8
+                Mbps</strong>.</li>
+            <li>Nyquist with L levels: 8 × 10<sup>6</sup> = 2 × 10<sup>6</sup> × log<sub>2</sub> L, so log<sub>2</sub> L
+              = 4 and <strong>L = 16</strong>.</li>
+            <li>Using 256 levels would claim 16 Mbps, which exceeds the Shannon bound, so noise would make those levels
+              indistinguishable. The achievable rate is the <em>smaller</em> of the two limits.</li>
+          </ol>
+        </div>
+        <figure><svg viewBox="0 0 760 190" role="img" aria-label="Nyquist and Shannon: what each formula depends on">
+            <defs>
+              <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="Nyquist"
+              data-tip="Noiseless channel. Rate depends on bandwidth B and the number of signal levels L. More levels means a higher rate, in theory without limit.">
+              <rect x="10" y="40" width="200" height="100" rx="10" class="s-b" /><text x="110.0" y="86.0"
+                text-anchor="middle" class="s-h">Nyquist</text><text x="110.0" y="104.0" text-anchor="middle"
+                class="s-m">C = 2B log2 L</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Shannon"
+              data-tip="Noisy channel. Rate depends on bandwidth and SNR only. It is an absolute upper bound for reliable communication, whatever the signalling scheme.">
+              <rect x="280" y="40" width="200" height="100" rx="10" class="s-b3" /><text x="380.0" y="86.0"
+                text-anchor="middle" class="s-h">Shannon</text><text x="380.0" y="104.0" text-anchor="middle"
+                class="s-m">C = B log2(1+SNR)</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Design rule"
+              data-tip="Use Shannon to find the ceiling, then use Nyquist to choose a number of levels that does not exceed it. The real rate is the lower of the two.">
+              <rect x="550" y="40" width="200" height="100" rx="10" class="s-b2" /><text x="650.0" y="86.0"
+                text-anchor="middle" class="s-h">Design rule</text><text x="650.0" y="104.0" text-anchor="middle"
+                class="s-m">take the smaller</text>
+            </g>
+            <line x1="210" y1="90" x2="280" y2="90" class="s-l" marker-end="url(#arw1)" />
+            <line x1="480" y1="90" x2="550" y2="90" class="s-l" marker-end="url(#arw1)" />
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.5</b> The two theorems answer different questions: how fast can I signal (Nyquist),
+            and how much can noise allow (Shannon). Original diagram.</figcaption>
+        </figure>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>Using SNR in dB inside log<sub>2</sub>(1 + SNR). Convert to a ratio first.</li>
+            <li>Writing log<sub>2</sub>(SNR) and forgetting the "1 +".</li>
+            <li>Applying Nyquist to a noisy channel and ignoring the Shannon limit.</li>
+            <li>Mixing kHz and Hz, or Mbps and bps.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Most-tested numericals in this topic. Procedure: (1) list B, SNR or L; (2) convert dB to ratio; (3) plug
+            into the right formula; (4) for "levels needed", combine both and round L up to a power of 2. If both
+            Nyquist and Shannon are computed, the answer is the smaller.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-8" data-title="1.8 Multiplexing and Switching">
+        <h3>1.8 Multiplexing and Switching</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Running a separate cable or radio channel for every conversation would be unaffordable, and connecting
+            every pair of devices directly needs n(n−1)/2 links. <strong>Multiplexing</strong> lets many signals share
+            one link. <strong>Switching</strong> lets many devices reach many others through shared infrastructure.
+            Together they make large networks economically possible.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Multiplexing is a bus carrying many passengers on one road. Switching is the road network and junctions
+            that let each passenger reach a different destination. Circuit switching is a reserved private lane for the
+            whole journey; packet switching is cars taking turns on shared roads.</p>
+        </div>
+        <h4>Multiplexing techniques</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Technique</th>
+              <th>Idea</th>
+              <th>Key points</th>
+            </tr>
+            <tr>
+              <td>FDM (frequency division)</td>
+              <td>Each signal modulated onto its own carrier frequency band; all sent at the same time</td>
+              <td>Guard bands separate channels. Used for analog radio, TV, cable TV, ADSL.</td>
+            </tr>
+            <tr>
+              <td>WDM (wavelength division)</td>
+              <td>FDM for light: different colours (wavelengths) share one fibre</td>
+              <td>DWDM packs 40 to 100+ wavelengths per fibre, multiplying capacity.</td>
+            </tr>
+            <tr>
+              <td>Synchronous TDM</td>
+              <td>Time divided into repeating frames; each input owns a fixed slot in every frame</td>
+              <td>Idle sources still consume their slot: wasted capacity.</td>
+            </tr>
+            <tr>
+              <td>Statistical TDM</td>
+              <td>Slots are given only to inputs that have data; each slot carries an address or label</td>
+              <td>Better utilisation for bursty traffic. Needs buffers and addressing overhead. The link rate can be
+                less than the sum of input rates.</td>
+            </tr>
+          </table>
+        </div>
+        <figure><svg viewBox="0 0 760 210" role="img" aria-label="Synchronous TDM versus statistical TDM">
+            <defs>
+              <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs><text x="380" y="22" text-anchor="middle" class="s-a">Synchronous TDM: fixed slots, idle slots travel
+              empty</text>
+            <g class="hit" tabindex="0" data-name="Slot of source A"
+              data-tip="Source A always gets this position in every frame, even if it has nothing to send.">
+              <rect x="20" y="34" width="100" height="42" rx="10" class="s-b" /><text x="70.0" y="60.0"
+                text-anchor="middle" class="s-h">A</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Slot of source B (idle)"
+              data-tip="Source B has no data now, but its slot is still transmitted empty. This wasted capacity is the weakness of synchronous TDM.">
+              <rect x="125" y="34" width="100" height="42" rx="10" class="s-b2" /><text x="175.0" y="60.0"
+                text-anchor="middle" class="s-h">B</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Slot of source C"
+              data-tip="Source C always gets this position in every frame.">
+              <rect x="230" y="34" width="100" height="42" rx="10" class="s-b3" /><text x="280.0" y="60.0"
+                text-anchor="middle" class="s-h">C</text>
+            </g>
+            <rect x="335" y="34" width="100" height="42" rx="10" class="s-b" /><text x="385.0" y="60.0"
+              text-anchor="middle" class="s-h">A</text>
+            <rect x="440" y="34" width="100" height="42" rx="10" class="s-n" /><text x="490.0" y="60.0"
+              text-anchor="middle" class="s-h">B (empty)</text>
+            <rect x="545" y="34" width="100" height="42" rx="10" class="s-b3" /><text x="595.0" y="60.0"
+              text-anchor="middle" class="s-h">C</text><text x="380" y="118" text-anchor="middle"
+              class="s-a">Statistical TDM: slots only for active sources</text>
+            <g class="hit" tabindex="0" data-name="Statistical slot"
+              data-tip="Only sources with data get slots, and each slot carries an address so the receiver knows the owner. The cost is the extra address bits and the need for buffering.">
+              <rect x="20" y="130" width="150" height="42" rx="10" class="s-b" /><text x="95.0" y="156.0"
+                text-anchor="middle" class="s-h">A + address</text>
+            </g>
+            <rect x="175" y="130" width="150" height="42" rx="10" class="s-b3" /><text x="250.0" y="156.0"
+              text-anchor="middle" class="s-h">C + address</text>
+            <rect x="330" y="130" width="150" height="42" rx="10" class="s-b" /><text x="405.0" y="156.0"
+              text-anchor="middle" class="s-h">A + address</text>
+            <rect x="485" y="130" width="150" height="42" rx="10" class="s-b3" /><text x="560.0" y="156.0"
+              text-anchor="middle" class="s-h">C + address</text>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.6</b> Same three sources: synchronous TDM wastes the idle source's slot, statistical
+            TDM does not. Original diagram.</figcaption>
+        </figure>
+        <div class="co ex"><span class="lb">Worked example 17: synchronous TDM</span>
+          <ol>
+            <li>Three sources of 1 Mbps each, bit-interleaved (1 bit per slot).</li>
+            <li>Each source produces 1 bit every 1 µs, so a frame must be sent every 1 µs and carries 3 bits.</li>
+            <li>Link rate = 3 bits / 1 µs = <strong>3 Mbps</strong>; each slot lasts 1/3 µs.</li>
+            <li>Real systems add framing bits, so the link rate is slightly higher.</li>
+            <li>If B is silent half the time, 1/6 of the link capacity is wasted. Statistical TDM could serve 3 such
+              sources on less than 3 Mbps.</li>
+          </ol>
+        </div>
+        <h4>Switching</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th></th>
+              <th>Circuit switching</th>
+              <th>Packet switching</th>
+              <th>Message switching</th>
+            </tr>
+            <tr>
+              <td>Path</td>
+              <td>Dedicated end-to-end circuit set up before data</td>
+              <td>Each packet routed independently (datagram) or along a pre-set virtual circuit</td>
+              <td>Whole message stored and forwarded hop by hop</td>
+            </tr>
+            <tr>
+              <td>Resources</td>
+              <td>Reserved for the call, even when idle</td>
+              <td>Shared on demand (statistical multiplexing)</td>
+              <td>Shared; needs large buffers</td>
+            </tr>
+            <tr>
+              <td>Delay</td>
+              <td>Setup delay, then constant and small</td>
+              <td>Variable (queuing); no setup for datagrams</td>
+              <td>High: whole message per hop</td>
+            </tr>
+            <tr>
+              <td>Efficiency</td>
+              <td>Poor for bursty data</td>
+              <td>High for bursty data</td>
+              <td>Moderate</td>
+            </tr>
+            <tr>
+              <td>Example</td>
+              <td>Classic telephone network</td>
+              <td>The Internet</td>
+              <td>Early telegraph and store-and-forward relaying</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 18: why packet switching wins for bursty data</span>
+          <ol>
+            <li>A 1 Mbps link. Each user needs 100 kbps when active and is active 10% of the time.</li>
+            <li>Circuit switching reserves 100 kbps per user: 1 Mbps / 100 kbps = <strong>10 users</strong>.</li>
+            <li>Packet switching: with 35 users, the chance that more than 10 are active at the same moment is only
+              about 0.04% (binomial calculation, Kurose and Ross), so the link is almost never overloaded.</li>
+            <li>Packet switching supports 3.5 times as many users. The price: occasional queuing or loss, and no
+              guaranteed delay.</li>
+          </ol>
+        </div>
+        <h4>Connection-oriented versus connectionless communication</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th></th>
+              <th>Connection-oriented</th>
+              <th>Connectionless</th>
+            </tr>
+            <tr>
+              <td>Setup</td>
+              <td>Establish, transfer, release</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>State</td>
+              <td>Both ends and often the network keep state</td>
+              <td>No per-conversation state</td>
+            </tr>
+            <tr>
+              <td>Order and reliability</td>
+              <td>Easier to guarantee</td>
+              <td>Each unit independent; may be lost or reordered</td>
+            </tr>
+            <tr>
+              <td>Examples</td>
+              <td>TCP, phone call, virtual circuits</td>
+              <td>UDP, IP datagrams, postcards</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"Packet switching is always better." Voice calls on circuit switching have fixed delay; packet networks
+              add QoS to match.</li>
+            <li>"Connection-oriented means reliable." Not necessarily; reliability is a separate property (IP is
+              connectionless, TCP adds reliability on top).</li>
+            <li>"Statistical TDM has no overhead." It needs addresses in each slot.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Compare circuit and packet switching in a table; compute link rate for synchronous TDM; state which
+            technique wastes capacity (synchronous TDM). Know FDM = frequency, WDM = wavelength, TDM = time. Scenario:
+            "many bursty users share a link" means packet switching / statistical multiplexing.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-9" data-title="1.9 Error Detection Fundamentals: Parity, Checksum, CRC and FEC">
+        <h3>1.9 Error Detection Fundamentals: Parity, Checksum, CRC and FEC</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Noise flips bits. A single flipped bit can turn a bank transfer of 1000 into 9000, or corrupt a program. A
+            receiver that cannot <em>notice</em> errors will accept garbage as truth. The central idea of error
+            detection is <strong>redundancy</strong>: send extra bits, computed from the data by a rule, so the receiver
+            can check that data and extra bits still agree.</p>
+        </div>
+        <div class="co simple"><span class="lb">Simple explanation</span>
+          <p>Writing the total at the bottom of a column of numbers. If you copy a number wrongly, the total no longer
+            matches. The total is redundant (you could recompute it) but it lets you catch mistakes. Parity, checksum
+            and CRC are three different "totals" with increasing strength.</p>
+        </div>
+        <h4>Types of errors</h4>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Type</th>
+              <th>Meaning</th>
+              <th>Where it occurs</th>
+            </tr>
+            <tr>
+              <td>Single-bit error</td>
+              <td>Only one bit of the data unit is flipped</td>
+              <td>Rare on serial links</td>
+            </tr>
+            <tr>
+              <td>Burst error</td>
+              <td>Two or more bits corrupted within a span. Burst length is counted from the <em>first</em> to the
+                <em>last</em> corrupted bit (not the number of flipped bits)</td>
+              <td>Common: noise lasts for a time, so it hits consecutive bits</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 19: why faster links suffer longer bursts</span>
+          <ol>
+            <li>An impulse of noise lasts 1 ms.</li>
+            <li>On a 1 kbps link it corrupts 10<sup>3</sup> × 10<sup>−3</sup> = 1 bit.</li>
+            <li>On a 1 Mbps link it corrupts up to 10<sup>6</sup> × 10<sup>−3</sup> = <strong>1000 bits</strong>.</li>
+            <li>So detection methods must handle long bursts: parity cannot, CRC can.</li>
+          </ol>
+        </div>
+        <h4>Parity check (VRC)</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>Append one bit so that the total number of 1s in the block is even (even parity) or odd (odd parity).
+          <ul>
+            <li>Data 1011001 has four 1s, so even parity appends 0: <code>10110010</code>. Data 1011101 has five 1s, so
+              append 1: <code>10111011</code>.</li>
+            <li>The receiver counts the 1s. A wrong count means error.</li>
+            <li><strong>Detects</strong> every odd number of bit errors; <strong>misses</strong> every even number (two
+              flipped bits keep the parity unchanged), so it often misses bursts. Overhead: 1 bit per block.
+              Two-dimensional parity (LRC) improves this in chapter 3.</li>
+          </ul>
+          </p>
+        </div>
+        <h4>Checksum</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>Treat the data as a sequence of fixed-size integers, add them using <strong>one's-complement</strong>
+            arithmetic (any carry out of the top is added back to the sum), and send the <em>complement</em> of the
+            result. The receiver adds everything including the checksum; the result must be all 1s. IP, TCP and UDP use
+            a 16-bit version (RFC 1071).</p>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 20: 8-bit checksum in hexadecimal</span>
+          <ol>
+            <li>Data bytes: 4A, 3F, C1.</li>
+            <li>4A + 3F = 89. 89 + C1 = 14A (9 bits).</li>
+            <li>Wrap the carry: 4A + 1 = <strong>4B</strong>.</li>
+            <li>Checksum = complement of 4B = FF − 4B = <strong>B4</strong>. Send 4A 3F C1 B4.</li>
+            <li>Receiver: 4A + 3F + C1 + B4 = 1FE → wrap: FE + 1 = <strong>FF</strong> (all 1s). Accepted.</li>
+            <li>Corrupt 3F to 3E: sum = 4A + 3E + C1 + B4 = 1FD → wrap FD + 1 = FE ≠ FF. Error detected.</li>
+          </ol>
+          <p>Weakness: swapping two bytes, or one error that raises a byte and another that lowers it by the same
+            amount, leaves the sum unchanged.</p>
+        </div>
+        <h4>Cyclic redundancy check (CRC)</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>CRC treats the message as a polynomial over GF(2): bit values are coefficients, addition and subtraction
+            are <strong>XOR</strong> (no carries or borrows). Choose a <em>generator</em> G of degree r (so r + 1 bits).
+            The sender:
+          <ol>
+            <li>Appends r zeros to the data (multiply by x<sup>r</sup>).</li>
+            <li>Divides that number by G using XOR division. The remainder has exactly r bits.</li>
+            <li>Replaces the r zeros with the remainder and sends the codeword. It is now exactly divisible by G.</li>
+          </ol>The receiver divides the received word by G. A remainder of 0 means no detected error.</p>
+        </div>
+        <figure><svg viewBox="0 0 760 190" role="img" aria-label="CRC pipeline at sender and receiver">
+            <defs>
+              <marker id="arw1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="Data" data-tip="The message bits, for example 1101011011.">
+              <rect x="10" y="50" width="150" height="80" rx="10" class="s-b" /><text x="85.0" y="86.0"
+                text-anchor="middle" class="s-h">Data</text><text x="85.0" y="104.0" text-anchor="middle" class="s-m">m
+                bits</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Append zeros"
+              data-tip="Add r zero bits, where r = degree of the generator. This makes room for the remainder.">
+              <rect x="190" y="50" width="160" height="80" rx="10" class="s-b3" /><text x="270.0" y="86.0"
+                text-anchor="middle" class="s-h">Append r zeros</text><text x="270.0" y="104.0" text-anchor="middle"
+                class="s-m">data × x^r</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Modulo-2 division"
+              data-tip="Divide by the generator using XOR instead of subtraction. No borrows or carries. Keep exactly r remainder bits, including leading zeros.">
+              <rect x="380" y="50" width="170" height="80" rx="10" class="s-b2" /><text x="465.0" y="86.0"
+                text-anchor="middle" class="s-h">Divide by G</text><text x="465.0" y="104.0" text-anchor="middle"
+                class="s-m">XOR division</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Check at receiver"
+              data-tip="The receiver divides the received codeword by the same G. Remainder 0 means accepted; non-zero means an error was detected.">
+              <rect x="580" y="50" width="170" height="80" rx="10" class="s-b4" /><text x="665.0" y="86.0"
+                text-anchor="middle" class="s-h">Send data + remainder</text><text x="665.0" y="104.0"
+                text-anchor="middle" class="s-m">receiver divides by G</text>
+            </g>
+            <line x1="160" y1="90" x2="190" y2="90" class="s-l" marker-end="url(#arw1)" />
+            <line x1="350" y1="90" x2="380" y2="90" class="s-l" marker-end="url(#arw1)" />
+            <line x1="550" y1="90" x2="580" y2="90" class="s-l" marker-end="url(#arw1)" />
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.7</b> CRC encode and check. Original diagram.</figcaption>
+        </figure>
+        <div class="co ex"><span class="lb">Worked example 21: CRC encode</span>
+          <p>Data = 1101011011, generator G = 10011 (x<sup>4</sup> + x + 1, so r = 4).</p>
+          <ol>
+            <li>Append four zeros: 11010110110000.</li>
+            <li>Keep a 4-bit remainder. Start with the first four bits, 1101. For each next bit, form 5 bits; if the top
+              bit is 1, XOR with 10011, otherwise XOR with 00000; keep the last 4 bits.</li>
+          </ol>
+          <pre><code>start        r = 1101
+bring 0 : 11010 ^ 10011 = 01001  r = 1001
+bring 1 : 10011 ^ 10011 = 00000  r = 0000
+bring 1 : 00001 (top 0)          r = 0001
+bring 0 : 00010                  r = 0010
+bring 1 : 00101                  r = 0101
+bring 1 : 01011                  r = 1011
+bring 0 : 10110 ^ 10011 = 00101  r = 0101
+bring 0 : 01010                  r = 1010
+bring 0 : 10100 ^ 10011 = 00111  r = 0111
+bring 0 : 01110                  r = 1110</code></pre>
+          <ol start="3">
+            <li>Remainder = <strong>1110</strong>. Transmit <strong>1101011011 1110</strong>.</li>
+            <li>Check: dividing the received word by G gives remainder 0000.</li>
+          </ol>
+        </div>
+        <div class="co ex"><span class="lb">Worked example 22: second CRC and error check</span>
+          <ol>
+            <li>Data 1001, G = 1011 (x<sup>3</sup> + x + 1, r = 3). Padded data: 1001000.</li>
+            <li>r = 100; bring 1: 1001 ^ 1011 = 0010 → r = 010; bring 0: 0100 → r = 100; bring 0: 1000 ^ 1011 = 0011 → r
+              = 011; bring 0: 0110 → r = 110.</li>
+            <li>Remainder <strong>110</strong>; codeword <strong>1001110</strong>.</li>
+            <li>Receiver gets 1001010 (one bit flipped). Divide: r = 100; bring 1: 1001 ^ 1011 = 0010 → r = 010; bring
+              0: 0100 → r = 100; bring 1: 1001 ^ 1011 = 0010 → r = 010; bring 0: 0100 → r = 100. Remainder 100 ≠ 0:
+              <strong>error detected</strong>.</li>
+          </ol>
+        </div>
+        <div class="co tech"><span class="lb">Technical explanation</span><strong>Detection power</strong> of a good
+          generator with r check bits: all single-bit errors; all double-bit errors (for suitable G and length); all
+          odd-numbered errors if (x + 1) divides G; all burst errors of length ≤ r; a fraction 1 − 2<sup>−r</sup> of
+          longer bursts (about 1 − 2<sup>−32</sup> for CRC-32 in Ethernet). CRC is cheap in hardware (a shift register
+          with XOR gates) and far stronger than a checksum.</div>
+        <h4>Forward error correction (FEC) fundamentals</h4>
+        <div class="co tech"><span class="lb">Technical explanation</span>
+          <p>Detection leads to <em>retransmission</em>. <strong>Correction</strong> lets the receiver repair errors
+            <em>without</em> asking again, by adding enough redundancy to locate the wrong bits.
+          <ul>
+            <li>Simplest FEC: repetition. Send each bit 3 times and take a majority vote; it corrects any single error
+              in a triple but triples the bandwidth.</li>
+            <li>Better codes (Hamming, Reed-Solomon, convolutional, LDPC) add far less overhead. Hamming distance and
+              the Hamming code are developed in chapter 3.</li>
+            <li>FEC is preferred when retransmission is costly or impossible: satellite and deep-space links (huge RTT),
+              broadcast TV, real-time media and storage media (CDs, QR codes, flash).</li>
+          </ul>
+          </p>
+        </div>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Method</th>
+              <th>Redundancy</th>
+              <th>Detects</th>
+              <th>Used in</th>
+            </tr>
+            <tr>
+              <td>Parity</td>
+              <td>1 bit per block</td>
+              <td>Any odd number of errors</td>
+              <td>Serial links, memory</td>
+            </tr>
+            <tr>
+              <td>Checksum</td>
+              <td>Typically 16 bits</td>
+              <td>Most random errors; weak for some patterns</td>
+              <td>IP, TCP, UDP headers</td>
+            </tr>
+            <tr>
+              <td>CRC</td>
+              <td>r bits (e.g. 32)</td>
+              <td>All bursts up to r bits, nearly all longer ones</td>
+              <td>Ethernet, Wi-Fi, storage, ZIP</td>
+            </tr>
+            <tr>
+              <td>FEC (Hamming, RS)</td>
+              <td>Larger</td>
+              <td>Detects and corrects</td>
+              <td>Satellite, DVD, QR, flash memory</td>
+            </tr>
+          </table>
+        </div>
+        <div class="co mis"><span class="lb">Common misconceptions</span>
+          <ul>
+            <li>"CRC uses ordinary subtraction." It uses XOR; there are no borrows.</li>
+            <li>"The CRC remainder can be shorter." It always has exactly r bits; keep leading zeros.</li>
+            <li>"Parity detects all errors." It misses every even-numbered error.</li>
+            <li>"Error detection fixes errors." Detection only tells that something is wrong.</li>
+            <li>"A zero remainder proves the data is correct." It proves no <em>detectable</em> error occurred; some
+              error patterns are divisible by G.</li>
+          </ul>
+        </div>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Practise CRC division until it is automatic: append r zeros first, XOR only when the leading bit is 1, keep
+            r bits. Know parity limits, how the one's-complement checksum wraps carries, and burst-detection guarantees
+            (≤ r). Expect a question comparing parity, checksum and CRC.</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-10" data-title="1.10 Data Communication in Modern Systems and Labs">
+        <h3>1.10 Data Communication in Modern Systems and Labs</h3>
+        <div class="co why"><span class="lb">Why this chapter exists</span>
+          <p>Data communication fundamentals are not only for old telephone engineers. Every API call from your Python
+            program to an LLM, every model-training job spread over GPUs and every video call you make is limited by
+            exactly the quantities in this topic: propagation delay, bandwidth, noise and loss. This chapter connects
+            the theory to systems you will actually build or use.</p>
+        </div>
+        <h4>What happens when a Python program calls an LLM API over HTTPS</h4>
+        <figure><svg viewBox="0 0 760 200" role="img"
+            aria-label="Latency budget of a first HTTPS request to a distant API server">
+            <defs>
+              <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M0 0L10 5L0 10z" class="s-f" />
+              </marker>
+            </defs>
+            <g class="hit" tabindex="0" data-name="DNS lookup"
+              data-tip="Find the server&#x27;s IP address. Often answered from a local cache in microseconds; otherwise about one RTT to a resolver.">
+              <rect x="10" y="40" width="130" height="100" rx="10" class="s-b" /><text x="75.0" y="86.0"
+                text-anchor="middle" class="s-h">DNS</text><text x="75.0" y="104.0" text-anchor="middle"
+                class="s-m">name to IP</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="TCP handshake"
+              data-tip="SYN, SYN-ACK, ACK. One full round trip before any data can be sent (chapter 5).">
+              <rect x="155" y="40" width="130" height="100" rx="10" class="s-b3" /><text x="220.0" y="86.0"
+                text-anchor="middle" class="s-h">TCP</text><text x="220.0" y="104.0" text-anchor="middle" class="s-m">1
+                RTT</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="TLS 1.3 handshake"
+              data-tip="Keys are agreed in one extra round trip (TLS 1.2 needs two). QUIC combines transport and TLS handshakes.">
+              <rect x="300" y="40" width="130" height="100" rx="10" class="s-b2" /><text x="365.0" y="86.0"
+                text-anchor="middle" class="s-h">TLS 1.3</text><text x="365.0" y="104.0" text-anchor="middle"
+                class="s-m">1 RTT</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Request and first byte"
+              data-tip="The request travels one way and the first response bytes return: one RTT of network time plus the model&#x27;s own processing time.">
+              <rect x="445" y="40" width="150" height="100" rx="10" class="s-b4" /><text x="520.0" y="77.0"
+                text-anchor="middle" class="s-h">Request</text><text x="520.0" y="95.0" text-anchor="middle"
+                class="s-m">+ first byte</text><text x="520.0" y="113.0" text-anchor="middle" class="s-m">1 RTT +
+                compute</text>
+            </g>
+            <g class="hit" tabindex="0" data-name="Streaming"
+              data-tip="Tokens arrive as generated, limited by the server compute rate and by bandwidth. Bandwidth is rarely the bottleneck for text.">
+              <rect x="610" y="40" width="140" height="100" rx="10" class="s-b5" /><text x="680.0" y="86.0"
+                text-anchor="middle" class="s-h">Streaming</text><text x="680.0" y="104.0" text-anchor="middle"
+                class="s-m">tokens</text>
+            </g><text x="380" y="175" text-anchor="middle" class="s-m">Reusing an open connection (keep-alive) skips the
+              TCP and TLS round trips</text>
+          </svg>
+          <div class="tip" aria-live="polite">Tap or click a box to learn what it does.</div>
+          <figcaption><b>Figure 1.8</b> Where network time goes. Fixed per-request round trips matter more than raw
+            bandwidth for chat-style AI calls. Original diagram.</figcaption>
+        </figure>
+        <div class="co ex"><span class="lb">Worked example 23: network latency of an API call</span>
+          <ol>
+            <li>The API server is far away: RTT = 150 ms.</li>
+            <li>New connection: DNS (cached, ~0) + TCP 150 ms + TLS 1.3 150 ms + request/first byte 150 ms = <strong>450
+                ms</strong> before any model compute.</li>
+            <li>Reusing the connection (HTTP keep-alive, or one <code>requests.Session</code>): only <strong>150
+                ms</strong>.</li>
+            <li>Transmission of a 2 KB prompt at 20 Mbps: 16 000 / 2 × 10<sup>7</sup> = 0.8 ms: negligible.</li>
+            <li>Lessons: reuse connections, pick a nearby region, stream the response, and send fewer, larger requests
+              instead of many small sequential ones.</li>
+          </ol>
+        </div>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>AI / cloud scenario</th>
+              <th>Networking idea from this topic</th>
+            </tr>
+            <tr>
+              <td>Downloading a 15 GB model checkpoint over a 50 Mbps link</td>
+              <td>Bandwidth-bound: 15 × 8 × 10<sup>9</sup> / 5 × 10<sup>7</sup> = 2400 s = 40 minutes (best case,
+                ignoring overhead)</td>
+            </tr>
+            <tr>
+              <td>Distributed training across GPU servers</td>
+              <td>Gradients are exchanged every step, so clusters use 100 to 400 Gbps links; low latency and high
+                bandwidth both matter; packet loss slows the whole job</td>
+            </tr>
+            <tr>
+              <td>Real-time voice assistant</td>
+              <td>Needs timeliness and low jitter: UDP-based media with a playout buffer</td>
+            </tr>
+            <tr>
+              <td>RAG application querying a vector database in another region</td>
+              <td>Every round trip adds its RTT; co-locate services to cut latency</td>
+            </tr>
+            <tr>
+              <td>Satellite or rural link to a cloud API</td>
+              <td>High propagation delay; bandwidth upgrade will not help</td>
+            </tr>
+          </table>
+        </div>
+        <h4>Lab 1: measure delay, path and interface counters on Fedora</h4>
+        <p><strong>Objective:</strong> connect measured numbers to propagation, queuing and transmission delay. Outputs
+          below are representative; yours will differ.</p>
+        <pre><code>$ ping -c 4 1.1.1.1
+64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=38.2 ms
+64 bytes from 1.1.1.1: icmp_seq=2 ttl=57 time=37.9 ms
+64 bytes from 1.1.1.1: icmp_seq=3 ttl=57 time=61.4 ms
+64 bytes from 1.1.1.1: icmp_seq=4 ttl=57 time=38.0 ms
+rtt min/avg/max/mdev = 37.9/43.9/61.4/9.9 ms</code></pre>
+        <ul>
+          <li><code>time</code> is the round-trip time. The <strong>minimum</strong> approximates propagation plus fixed
+            processing (almost no queuing).</li>
+          <li>Max minus min estimates queuing delay; <code>mdev</code> is a jitter-like measure.</li>
+          <li><code>ttl=57</code> is the remaining hop limit (chapter 4).</li>
+          <li>Try <code>ping -c 4 -s 1400 1.1.1.1</code>. A larger packet adds transmission delay at every hop (L/R),
+            visible on slow links.</li>
+        </ul>
+        <pre><code>$ tracepath -n 1.1.1.1        # hop-by-hop path with per-hop RTT
+$ ip -s link show             # bytes, packets, errors, drops per interface
+$ ip -br link                 # brief interface state</code></pre>
+        <p>In <code>ip -s link</code>, non-zero <code>errors</code> or <code>dropped</code> counters point to
+          physical-layer noise or buffer overflow. To estimate your BDP: RTT 44 ms and a 50 Mbps line give 5 ×
+          10<sup>7</sup> × 0.044 = 2.2 Mbit ≈ 275 kB, the window one TCP connection needs to fill the line.</p>
+        <h4>Lab 2: measure RTT with a Python socket</h4>
+        <pre><code>import socket, time
+
+def connect_ms(host, port=443):
+    t = time.perf_counter()
+    s = socket.create_connection((host, port), timeout=5)
+    ms = (time.perf_counter() - t) * 1000
+    s.close()
+    return ms
+
+for h in [&quot;example.com&quot;, &quot;python.org&quot;, &quot;kernel.org&quot;]:
+    print(f&quot;{h:12s} TCP connect: {connect_ms(h):6.1f} ms&quot;)</code></pre>
+        <p>A TCP connect completes after the SYN / SYN-ACK exchange, so its time is approximately <strong>one
+            RTT</strong> plus DNS time. Compare it with <code>ping</code>: the numbers should be close. Nearby sites
+          show small values; distant servers show the propagation delay of the path.</p>
+        <div class="co exam"><span class="lb">Exam insight</span>
+          <p>Expect scenario questions that apply this topic: "why does a faster internet plan not reduce ping?", "why
+            is TCP connection reuse faster?", "which is the bottleneck, bandwidth or latency?". Always decide first
+            whether the transfer is bandwidth-bound (large file) or latency-bound (many small round trips).</p>
+        </div>
+      </section>
+      <section class="chap" id="c1-11" data-title="Topic 1: Practice MCQs">
+        <h3>Topic 1: Practice MCQs</h3>
+        <p>Click an option to answer. You will see feedback on every option. Or press "Show answer" to reveal without
+          choosing. Your score is saved in this browser.</p>
+        <div class="quiz" data-quiz="t1"></div>
+      </section>
+      <div class="endtopics"></div>
+
+      <section id="glossary" class="ref-head">
+        <div class="num">Reference</div>
+        <h2>Glossary of Technical Terms</h2>
+        <p>Type to filter. Every term is defined in simple words.</p>
+        <div id="glbox">
+          <input id="glq" type="search" placeholder="Filter glossary..." aria-label="Filter glossary" />
+        </div>
+      </section>
+
+      <section id="revision" class="ref-head">
+        <div class="num">Reference</div>
+        <h2>Quick Revision</h2>
+        <p>Read this the night before the test. Tick items you are confident about. Ticks are saved in your browser.</p>
+        <h3 style="margin-top:26px">Topic 1: one-line memory hooks</h3>
+        <div class="tw">
+          <table>
+            <tr>
+              <th>Idea</th>
+              <th>Remember</th>
+            </tr>
+            <tr>
+              <td>Components</td>
+              <td>Message, sender, receiver, medium, protocol</td>
+            </tr>
+            <tr>
+              <td>Protocol elements</td>
+              <td>Syntax = format, semantics = meaning, timing = when and how fast</td>
+            </tr>
+            <tr>
+              <td>Jitter</td>
+              <td>Variation of delay, not delay</td>
+            </tr>
+            <tr>
+              <td>Sine wave</td>
+              <td>f = 1/T; amplitude = strength; phase = shift</td>
+            </tr>
+            <tr>
+              <td>Bit rate</td>
+              <td>baud × log2 L; bit length = speed × bit duration</td>
+            </tr>
+            <tr>
+              <td>Duplex</td>
+              <td>Simplex one way; half alternately; full simultaneously</td>
+            </tr>
+            <tr>
+              <td>Async / sync / isochronous</td>
+              <td>Start-stop bits / continuous frames / guaranteed regular timing</td>
+            </tr>
+            <tr>
+              <td>Bandwidth</td>
+              <td>Hz (frequency span) vs bps (capacity); throughput is what you get</td>
+            </tr>
+            <tr>
+              <td>Fibre</td>
+              <td>Single-mode: narrow core, long distance. Multimode: wide core, short distance</td>
+            </tr>
+            <tr>
+              <td>dB</td>
+              <td>10 log10(P2/P1); +3 dB = ×2; +10 dB = ×10</td>
+            </tr>
+            <tr>
+              <td>Delays</td>
+              <td>proc + queue + trans (L/R) + prop (D/s)</td>
+            </tr>
+            <tr>
+              <td>Store-and-forward</td>
+              <td>(N + P − 1) L/R for P pipelined packets over N links</td>
+            </tr>
+            <tr>
+              <td>BDP</td>
+              <td>R × RTT = bits in flight</td>
+            </tr>
+            <tr>
+              <td>Nyquist / Shannon</td>
+              <td>2B log2 L (noiseless) / B log2(1 + SNR) (noisy); answer = smaller</td>
+            </tr>
+            <tr>
+              <td>Multiplexing</td>
+              <td>FDM frequency, WDM wavelength, TDM time; synchronous wastes idle slots</td>
+            </tr>
+            <tr>
+              <td>Switching</td>
+              <td>Circuit reserves; packet shares; bursty data favours packet switching</td>
+            </tr>
+            <tr>
+              <td>Error detection</td>
+              <td>Parity: odd errors only. Checksum: sum and complement. CRC: append r zeros, XOR divide, remainder r
+                bits</td>
+            </tr>
+          </table>
+        </div>
+        <h3>Self-check checklist</h3>
+        <ul style="list-style:none;padding-left:4px">
+          <li><label><input type="checkbox" data-rev="a1" /> I can name the five components and three protocol
+              elements.</label></li>
+          <li><label><input type="checkbox" data-rev="a2" /> I can convert between frequency and period, and baud and
+              bit rate.</label></li>
+          <li><label><input type="checkbox" data-rev="a3" /> I can solve Nyquist and Shannon problems including dB
+              conversion.</label></li>
+          <li><label><input type="checkbox" data-rev="a4" /> I can compute transmission, propagation and
+              store-and-forward delays and the BDP.</label></li>
+          <li><label><input type="checkbox" data-rev="a5" /> I can compare circuit and packet switching and synchronous
+              and statistical TDM.</label></li>
+          <li><label><input type="checkbox" data-rev="a6" /> I can compute a CRC and an Internet checksum by
+              hand.</label></li>
+        </ul>
+      </section>
+      <section id="references" class="ref-head">
+        <div class="num">Reference</div>
+        <h2>References and Further Reading</h2>
+        <p>Content in this guide was written in original wording and follows the structure and terminology of these
+          standard sources.</p>
+        <ol>
+          <li>Kurose, J. F. and Ross, K. W. <em>Computer Networking: A Top-Down Approach</em>. Pearson.</li>
+          <li>Tanenbaum, A. S. and Wetherall, D. J. <em>Computer Networks</em>. Pearson.</li>
+          <li>Forouzan, B. A. <em>Data Communications and Networking</em>. McGraw-Hill.</li>
+          <li>Peterson, L. L. and Davie, B. S. <em>Computer Networks: A Systems Approach</em>. Morgan Kaufmann.</li>
+          <li>IETF RFCs: 791 (IPv4), 8200 (IPv6), 9293 (TCP), 768 (UDP), 1071 (Internet checksum), 5681 (TCP congestion
+            control), 1918 (private addresses), 9000 (QUIC). IEEE 802.3 and 802.11 standards.</li>
+        </ol>
+        <div class="co exam"><span class="lb">Important note on accuracy</span>
+          <p>Worked answers were checked by hand, but verify against your textbook. Representative lab outputs are
+            samples; your values will differ. This guide does not claim to know specific NSCT questions.</p>
+        </div>
+      </section>
+      <div class="foot">NSCT 2027 Computer Networks and Cloud Computing, Part 01 &middot; Topics 1 to 5 of 10. Next
+        parts: Application Layer, Wireless Networks, Cloud Computing, Network Security and Next Generation Networks.
+      </div>
+    </div>
+  </main>
+  <script>
+    window.GLOSS = [["Amplitude", "Peak height of a signal; relates to its strength."], ["Analog signal", "A signal that varies continuously over a range of values."], ["Attenuation", "Loss of signal energy as it travels through a medium."], ["Bandwidth (Hz)", "Width of the frequency range a signal occupies or a channel passes: f_high minus f_low."], ["Bandwidth (bps)", "Maximum bit rate a link can carry."], ["Baseband", "Transmission where one digital signal uses the whole channel bandwidth."], ["Baud rate", "Number of signal elements sent per second."], ["Bandwidth-delay product", "Bandwidth times round-trip time; the number of bits in flight when the pipe is full."], ["Bit length", "Distance one bit occupies on the medium: speed times bit duration."], ["Bit rate", "Number of bits sent per second; baud rate times log2 L."], ["Broadband", "Channel divided so several signals share the medium at once."], ["Burst error", "Two or more bits corrupted within a span; length counted from first to last corrupted bit."], ["Checksum", "Redundancy computed by adding data words (one's-complement) and sending the complement."], ["Circuit switching", "A dedicated end-to-end path is reserved for the whole call."], ["Connection-oriented", "Service that sets up a connection, transfers data and releases it."], ["Connectionless", "Service where each message is sent independently with no setup."], ["CRC", "Cyclic redundancy check: the remainder of modulo-2 polynomial division appended to the data."], ["Decibel (dB)", "Logarithmic ratio unit: 10 log10(P2/P1)."], ["Digital signal", "A signal with a limited number of discrete levels."], ["FDM", "Frequency division multiplexing: each signal uses its own frequency band."], ["FEC", "Forward error correction: enough redundancy for the receiver to correct errors without retransmission."], ["Frequency", "Number of cycles per second, in hertz; f = 1/T."], ["Full-duplex", "Both directions at the same time."], ["Half-duplex", "Both directions, but one at a time."], ["Isochronous", "Transmission guaranteeing data at regular intervals with bounded delay."], ["Jitter", "Variation in packet delay."], ["Latency", "Time for data to travel from source to destination; RTT is the round trip."], ["Noise", "Unwanted energy added to a signal (thermal, crosstalk, impulse)."], ["Nyquist theorem", "For a noiseless channel, C = 2 B log2 L."], ["Packet switching", "Data is split into packets that share links on demand."], ["Parity bit", "One extra bit making the number of 1s even or odd."], ["Period", "Time of one cycle of a periodic signal, in seconds."], ["Phase", "Position of a wave relative to time zero."], ["Propagation delay", "Distance divided by signal speed."], ["Protocol", "Rules for communication: syntax, semantics and timing."], ["RTT", "Round-trip time: time from sending a packet to receiving its reply."], ["Shannon capacity", "For a noisy channel, C = B log2(1 + SNR); an upper bound."], ["Simplex", "Transmission in one direction only."], ["SNR", "Signal-to-noise ratio: signal power divided by noise power."], ["Statistical TDM", "Time slots given only to sources that have data, each slot carrying an address."], ["Synchronous TDM", "Fixed time slots per source in every frame, used or not."], ["TDM", "Time division multiplexing: sources take turns using the link."], ["Throughput", "Rate of data actually delivered end to end."], ["Transmission delay", "Packet length divided by link rate."], ["Transmission medium", "Physical path that carries signals: cable, fibre or air."], ["WDM", "Wavelength division multiplexing: different light wavelengths share one fibre."]];
+    (function () {
+      function Q(t, c, q, o, a, e, w) {
+        return { t: t, c: c, q: q, o: o, a: a, e: e, w: w };
+      }
+      var AR = [
+        "Both A and R are true, and R is the correct explanation of A",
+        "Both A and R are true, but R is not the correct explanation of A",
+        "A is true but R is false",
+        "A is false but R is true",
+      ];
+
+      var T1 = [Q("Conceptual", "Components of a communication system", "Which of the following is NOT one of the five components of a data communication system?", ["Sender", "Receiver", "Compiler", "Protocol"], 2, "The five components are sender, receiver, message, transmission medium and protocol.", ["Component: originates the message.", "Component: consumes the message.", "Not a component; a compiler is software for translating programs.", "Component: the agreed rules."]), Q("Conceptual", "Jitter versus latency", "Jitter in data communication refers to:", ["The total end-to-end delay", "The variation in packet delay", "The number of bits lost", "The maximum bandwidth of a link"], 1, "Jitter is variation of delay between successive packets.", ["That is latency, not jitter.", "Correct.", "That is loss/error rate.", "That is capacity."]), Q("Conceptual", "Protocol elements", "Which protocol element specifies when data should be sent and how fast?", ["Syntax", "Semantics", "Timing", "Encoding"], 2, "Timing covers synchronisation and speed matching; syntax is format; semantics is meaning.", ["Syntax is structure/format of the data.", "Semantics is the meaning of fields and actions.", "Correct.", "Encoding is not one of the three protocol elements."]), Q("Numerical", "Frequency and period", "A periodic signal has a period of 5 ms. Its frequency is:", ["5 Hz", "20 Hz", "500 Hz", "200 Hz"], 3, "f = 1/T = 1/0.005 = 200 Hz.", ["Confuses ms with s (1/0.2).", "Would need T = 50 ms.", "Would need T = 2 ms.", "Correct."]), Q("Numerical", "Baud rate versus bit rate", "A line sends 1000 baud and each signal element encodes 4 bits. The bit rate is:", ["250 bps", "4000 bps", "1000 bps", "16 000 bps"], 1, "Bit rate = baud × bits per element = 1000 × 4.", ["Divides instead of multiplying.", "Correct.", "Equal only if one bit per element.", "Uses 2^4 levels instead of 4 bits."]), Q("Numerical", "Bit length", "On a 100 Mbps link with signal speed 2×10⁸ m/s, the length of one bit on the wire is:", ["200 m", "20 m", "2 m", "0.2 m"], 2, "Bit duration = 10 ns; length = 2×10⁸ × 10⁻⁸ = 2 m.", ["That is the length at 1 Mbps.", "That is the length at 10 Mbps.", "Correct.", "That would be at 1 Gbps."]), Q("Numerical", "Nyquist theorem", "A noiseless channel has bandwidth 4 kHz and uses 16 signal levels. Maximum bit rate (Nyquist) is:", ["16 kbps", "64 kbps", "32 kbps", "128 kbps"], 2, "C = 2·4000·log₂16 = 2·4000·4 = 32 000 bps.", ["Ignores the factor 2B.", "Uses L instead of log₂L in part.", "Correct.", "Uses 16 × 8000."]), Q("Numerical", "Shannon capacity and dB", "A channel has B = 1 MHz and SNR = 30 dB. The Shannon capacity is approximately:", ["3 Mbps", "30 Mbps", "997 kbps", "9.97 Mbps"], 3, "SNR = 10³ = 1000; C = 10⁶·log₂(1001) ≈ 9.97 Mbps.", ["Uses log₂(8).", "Uses SNR in dB directly as a multiplier.", "Uses log₂ of something near 1.", "Correct."]), Q("Conceptual", "Decibels", "An SNR of 20 dB corresponds to a power ratio of:", ["20", "2", "100", "1000"], 2, "10·log₁₀(100) = 20 dB.", ["Confuses dB with ratio.", "That would be about 3 dB.", "Correct.", "That is 30 dB."]), Q("Numerical", "Transmission delay", "A 1000-byte packet is sent on an 8 Mbps link. The transmission delay is:", ["1 ms", "0.1 ms", "8 ms", "125 µs"], 0, "L = 8000 bits; 8000/8×10⁶ = 1 ms.", ["Correct.", "Forgets bytes→bits conversion partly (would need 100 B).", "Treats 8 as the number of bits.", "Uses bytes/Mbps without converting."]), Q("Numerical", "Bandwidth-delay product", "A 1 Gbps path has RTT 20 ms. The bandwidth-delay product is:", ["20 kB", "250 kB", "2.5 MB", "20 MB"], 2, "10⁹ × 0.02 = 2×10⁷ bits = 2.5 MB.", ["Off by 125× (bits/bytes and rate errors).", "Uses 100 Mbps.", "Correct.", "Forgets to divide bits by 8."]), Q("Identify the incorrect statement", "Transmission media", "Which statement about transmission media is INCORRECT?", ["Single-mode fibre has a much narrower core than multimode fibre and supports longer distances", "Twisting the pairs in UTP reduces interference and crosstalk", "Radio waves are unguided and can penetrate walls", "Microwaves are a guided medium that need a physical cable"], 3, "Microwaves are unguided (line-of-sight through air).", ["True statement.", "True statement.", "True statement.", "Incorrect; this is the false statement."]), Q("Comparison", "Synchronous versus statistical TDM", "Which multiplexing technique wastes channel capacity when a source has nothing to send?", ["Statistical TDM", "Synchronous TDM", "Packet switching with queues", "WDM never wastes anything"], 1, "Sync TDM assigns fixed slots that travel empty when a source is idle.", ["Assigns slots only to active sources.", "Correct.", "Shares capacity on demand.", "WDM channels are also fixed, but the option is false as stated."]), Q("Scenario", "Circuit versus packet switching", "A network has many bursty users, each needing 100 kbps only 10% of the time, sharing a 1 Mbps link. Which approach supports the most users, and why?", ["Circuit switching, because it reserves bandwidth", "Circuit switching, because it needs no setup", "Packet switching, because it requires fewer routers", "Packet switching, because statistical multiplexing uses idle periods of others"], 3, "Circuit switching allows 10 users; packet switching can support ~35 with negligible overload probability.", ["Reservation wastes idle capacity.", "Setup is actually required.", "Router count is irrelevant to this reasoning.", "Correct."]), Q("Conceptual", "Parity limits", "An even-parity bit is attached to a data block. Which error pattern will NOT be detected?", ["Two bits flipped", "One bit flipped", "Three bits flipped", "Five bits flipped"], 0, "Parity detects any odd number of flipped bits; even counts restore the parity.", ["Correct: parity unchanged, undetected.", "Detected.", "Odd count, detected.", "Odd count, detected."]), Q("Numerical", "Internet checksum", "Internet-style 8-bit checksum: bytes 4A, 3F, C1. The checksum transmitted is:", ["4B", "B4", "FE", "00"], 1, "Sum = 14A → wrap = 4B → complement = B4.", ["That is the wrapped sum, not its complement.", "Correct.", "That is 1FE reduced without wrap logic.", "Would only occur if the sum were FF."]), Q("Numerical", "CRC calculation", "CRC with generator 1011 and data 1001 produces remainder:", ["011", "110", "101", "100"], 1, "1001000 ÷ 1011 (XOR) gives remainder 110; codeword 1001110.", ["Wrong shifting of the XOR steps.", "Correct.", "Wrong; the last XOR step gives 110.", "That is just the leading bits of the padded data."]), Q("Assertion and Reason", "Bandwidth versus propagation delay", "Assertion (A): When a link’s bandwidth is raised from 10 Mbps to 1 Gbps, its propagation delay stays the same.<br>Reason (R): Propagation delay depends on distance and signal speed, not on the bit rate.", AR, 0, "d_prop = D/s is independent of R; only transmission delay L/R changes.", ["Correct.", "The Reason is precisely the explanation.", "Reason is true.", "Assertion is true."]), Q("Numerical", "Store-and-forward pipelining", "Three 1 Mbps links in series (store-and-forward). Three packets of 12 000 bits are sent back-to-back. Ignoring propagation and queuing, total time until the last packet arrives is:", ["36 ms", "48 ms", "60 ms", "108 ms"], 2, "(N + P − 1) × L/R = 5 × 12 ms = 60 ms.", ["Time for one packet over three links.", "(N+P−2) slots: miscounted pipeline.", "Correct.", "Ignores pipelining: 3 × 3 × 12 ms."]), Q("Numerical", "Nyquist and Shannon together", "A channel has B = 1 MHz and SNR = 255. To reach its Shannon capacity with a noiseless-style multi-level signal, the minimum number of levels is:", ["8", "16", "255", "256"], 1, "C = 10⁶·log₂256 = 8 Mbps; 8×10⁶ = 2×10⁶·log₂L → L = 16.", ["Gives only 6 Mbps.", "Correct.", "Confuses SNR with levels.", "Exceeds what noise allows."]), Q("Application", "Satellite latency", "The approximate round-trip time of a geostationary satellite link is:", ["5 ms", "50 ms", "500 ms", "5 s"], 2, "GEO altitude ≈ 35 786 km; up and down twice ≈ 143 000 km at 3×10⁸ m/s ≈ 0.48 s.", ["Far too small for 36 000 km.", "Typical of LEO or terrestrial long-haul.", "Correct.", "Far too large."]), Q("Scenario", "Checksum error detection", "An 8-bit one's-complement checksum scheme sends bytes 4A, 3F, C1 and checksum B4. The receiver gets 4A, 3E, C1, B4. What happens?", ["The sum of all four bytes is FF, so the data is accepted", "The wrapped sum is FE, which is not FF, so an error is detected", "The checksum is recomputed and silently corrected to B3", "The frame is accepted because only one bit changed"], 1, "4A + 3E + C1 + B4 = 1FD; wrapping the carry gives FE. A valid word gives FF, so the error is detected. Checksums only detect; they do not correct.", ["The sum is FE, not FF.", "Correct.", "A checksum cannot correct anything.", "Even a single changed bit changes the sum here."]), Q("Numerical", "Asynchronous overhead", "A 9600 bps asynchronous line sends 8 data bits per character with 1 start and 1 stop bit. The useful data rate is:", ["9600 bps", "7680 bps", "8640 bps", "960 bps"], 1, "Each character uses 10 bits for 8 data bits: 9600 × 8/10 = 7680 bps.", ["Ignores framing overhead.", "Correct.", "That would be 9 of 10 bits useful.", "That is characters per second (960), not bits."]), Q("Scenario", "Propagation delay versus bandwidth", "A user upgrades from 10 Mbps to 100 Mbps, but ping to a server 3000 km away stays at about 30 ms. The best explanation is:", ["The new plan was not activated", "Ping measures mainly propagation and queuing, which do not depend on link bandwidth", "ICMP packets are limited to 10 Mbps", "Faster links always add latency"], 1, "A ping packet is tiny, so its transmission delay is microseconds at either rate. The 3000 km propagation delay (about 15 ms one way) and queuing remain.", ["Unsupported by the data.", "Correct.", "No such ICMP rule exists.", "False; they only shorten transmission delay."]), Q("Numerical", "Shannon capacity from dB", "A channel of 3 kHz bandwidth has SNR of 20 dB. The Shannon capacity is approximately:", ["6 kbps", "20 kbps", "60 kbps", "9 kbps"], 1, "SNR = 100; C = 3000 × log₂(101) ≈ 3000 × 6.66 ≈ 20 kbps.", ["Uses log₂ of about 3.", "Correct.", "Treats 20 dB as a multiplier of 20 × 3 kHz.", "Uses log₂(SNR) with wrong SNR."]), Q("Identify the incorrect statement", "CRC rules", "Which statement about CRC is INCORRECT?", ["The remainder has exactly r bits for a generator of degree r", "Division uses XOR instead of subtraction with borrow", "The sender appends r zeros to the data before dividing", "A CRC cannot detect any burst error longer than one bit"], 3, "A CRC with r check bits detects all bursts of length up to r, and most longer ones.", ["True.", "True.", "True.", "Incorrect: CRC is particularly good at burst errors."])];
+
+      window.QUIZ = { t1: T1 };
+    })();
+    (function () {
+      "use strict";
+      var $ = function (s, r) {
+        return (r || document).querySelector(s);
+      };
+      var $$ = function (s, r) {
+        return Array.prototype.slice.call(
+          (r || document).querySelectorAll(s),
+        );
+      };
+      var store = {
+        get: function (k, d) {
+          try {
+            var v = localStorage.getItem(k);
+            return v === null ? d : JSON.parse(v);
+          } catch (e) {
+            return d;
+          }
+        },
+        set: function (k, v) {
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch (e) { }
+        },
+      };
+      var KEY = "nsct2027_cn_p01_";
+      var done = store.get(KEY + "done", {});
+
+      /* ---------- Glossary ---------- */
+      (function () {
+        var box = $("#glbox");
+        if (!box || !window.GLOSS) return;
+        var G = window.GLOSS.slice().sort(function (a, b) {
+          return a[0].toLowerCase() < b[0].toLowerCase() ? -1 : 1;
+        });
+        var dl = document.createElement("dl");
+        dl.className = "gl";
+        G.forEach(function (g) {
+          var dt = document.createElement("dt");
+          dt.textContent = g[0];
+          var dd = document.createElement("dd");
+          dd.textContent = g[1];
+          dl.appendChild(dt);
+          dl.appendChild(dd);
+        });
+        box.appendChild(dl);
+        var q = $("#glq");
+        q.addEventListener("input", function () {
+          var v = q.value.trim().toLowerCase();
+          var n = dl.children;
+          for (var i = 0; i < n.length; i += 2) {
+            var m =
+              !v ||
+              (n[i].textContent + " " + n[i + 1].textContent)
+                .toLowerCase()
+                .indexOf(v) > -1;
+            n[i].style.display = n[i + 1].style.display = m ? "" : "none";
+          }
+        });
+      })();
+
+      /* ---------- Quiz engine ---------- */
+      (function () {
+        if (!window.QUIZ) return;
+        var LET = ["A", "B", "C", "D"];
+        $$(".quiz").forEach(function (box) {
+          var key = box.getAttribute("data-quiz"),
+            qs = window.QUIZ[key] || [];
+          var state = store.get(KEY + "quiz_" + key, {});
+          var score = document.createElement("div");
+          score.className = "score";
+          score.setAttribute("aria-live", "polite");
+          box.appendChild(score);
+          function upd() {
+            var a = 0,
+              c = 0;
+            qs.forEach(function (q, i) {
+              if (state[i] !== undefined) {
+                a++;
+                if (state[i] === q.a) c++;
+              }
+            });
+            score.innerHTML =
+              "<span>Answered <b>" +
+              a +
+              "</b> / " +
+              qs.length +
+              '</span><span>Correct <b style="color:var(--ok)">' +
+              c +
+              '</b></span><span><button class="btn" type="button" data-act="reset">Reset quiz</button></span>';
+            store.set(KEY + "quiz_" + key, state);
+          }
+          qs.forEach(function (q, i) {
+            var d = document.createElement("div");
+            d.className = "qs";
+            var h =
+              '<div class="meta"><span class="qn">Q' +
+              (i + 1) +
+              '</span><span class="qt">' +
+              q.t +
+              "</span></div>";
+            h +=
+              '<div class="qq"></div><div class="opts" role="group" aria-label="Options for question ' +
+              (i + 1) +
+              '"></div>';
+            h +=
+              '<div class="row"><button class="btn" type="button" data-act="reveal">Show answer and explanation</button></div>';
+            h += '<div class="exp"></div>';
+            d.innerHTML = h;
+            $(".qq", d).textContent = q.q;
+            var oc = $(".opts", d);
+            q.o.forEach(function (t, j) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "opt";
+              b.setAttribute("data-j", j);
+              b.textContent = LET[j] + ". " + t;
+              oc.appendChild(b);
+            });
+            var ex = $(".exp", d);
+            ex.innerHTML =
+              "<p><strong>Correct answer: " +
+              LET[q.a] +
+              ".</strong></p><p>" +
+              q.e +
+              "</p><p><em>Concept tested:</em> " +
+              q.c +
+              "</p>";
+            box.appendChild(d);
+            function reveal(sel) {
+              $$(".opt", d).forEach(function (b) {
+                var j = +b.getAttribute("data-j");
+                b.disabled = true;
+                b.classList.toggle("right", j === q.a);
+                b.classList.toggle("wrong", sel === j && j !== q.a);
+                if (!$(".why", b)) {
+                  var w = document.createElement("span");
+                  w.className = "why";
+                  w.textContent =
+                    (j === q.a ? "Correct. " : "Incorrect. ") + q.w[j];
+                  b.appendChild(w);
+                }
+              });
+              d.classList.add("shown");
+            }
+            d._reveal = reveal;
+            d._idx = i;
+            if (state[i] !== undefined) reveal(state[i]);
+          });
+          upd();
+          box.addEventListener("click", function (e) {
+            var t = e.target;
+            var opt = t.closest ? t.closest(".opt") : null;
+            if (opt && !opt.disabled) {
+              var d = opt.closest(".qs");
+              var j = +opt.getAttribute("data-j");
+              state[d._idx] = j;
+              d._reveal(j);
+              upd();
+              return;
+            }
+            var act = t.getAttribute && t.getAttribute("data-act");
+            if (act === "reveal") {
+              var d2 = t.closest(".qs");
+              if (state[d2._idx] === undefined) {
+                d2._reveal(-1);
+              } else {
+                d2.classList.add("shown");
+              }
+            }
+            if (act === "reset") {
+              state = {};
+              store.set(KEY + "quiz_" + key, state);
+              $$(".qs", box).forEach(function (d3) {
+                d3.classList.remove("shown");
+                $$(".opt", d3).forEach(function (b) {
+                  b.disabled = false;
+                  b.classList.remove("right", "wrong");
+                  var w = $(".why", b);
+                  if (w) b.removeChild(w);
+                });
+              });
+              upd();
+            }
+          });
+        });
+      })();
+
+      /* ---------- TOC ---------- */
+      var chapters = $$(".chap");
+      var toc = $("#toc");
+      var linkFor = {};
+      (function () {
+        var heads = $$(".topic-head");
+        heads.forEach(function (h) {
+          var det = document.createElement("details");
+          det.open = true;
+          var s = document.createElement("summary");
+          s.textContent =
+            h.getAttribute("data-short") || h.querySelector("h2").textContent;
+          det.appendChild(s);
+          var n = h.nextElementSibling;
+          while (
+            n &&
+            !n.classList.contains("topic-head") &&
+            !n.classList.contains("endtopics")
+          ) {
+            if (n.classList.contains("chap")) {
+              var a = document.createElement("a");
+              a.href = "#" + n.id;
+              a.innerHTML =
+                '<span></span><span class="ck" aria-hidden="true">&#10003;</span>';
+              a.firstChild.textContent = n.getAttribute("data-title");
+              det.appendChild(a);
+              linkFor[n.id] = a;
+            }
+            n = n.nextElementSibling;
+          }
+          toc.appendChild(det);
+        });
+        var ex = document.createElement("div");
+        ex.className = "extra";
+        [
+          ["#glossary", "Glossary"],
+          ["#revision", "Quick revision"],
+          ["#references", "References"],
+        ].forEach(function (x) {
+          var a = document.createElement("a");
+          a.href = x[0];
+          a.textContent = x[1];
+          ex.appendChild(a);
+        });
+        toc.appendChild(ex);
+      })();
+
+      /* ---------- complete buttons + prev/next ---------- */
+      function refreshProgress() {
+        var n = 0;
+        chapters.forEach(function (c) {
+          var on = !!done[c.id];
+          if (on) n++;
+          if (linkFor[c.id]) linkFor[c.id].classList.toggle("done", on);
+          var b = $(".done-btn", c);
+          if (b) {
+            b.classList.toggle("on", on);
+            b.textContent = on
+              ? "✓ Chapter complete (click to undo)"
+              : "Mark chapter complete";
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          }
+        });
+        $("#pgtxt").textContent =
+          n + " of " + chapters.length + " chapters complete";
+        $("#pgfill").style.width =
+          (chapters.length ? (100 * n) / chapters.length : 0) + "%";
+      }
+      chapters.forEach(function (c, i) {
+        var nav = document.createElement("div");
+        nav.className = "pn";
+        var prev = chapters[i - 1],
+          next = chapters[i + 1];
+        var h = "";
+        h += prev
+          ? '<a class="btn" href="#' +
+          prev.id +
+          '" style="text-decoration:none">&larr; Previous</a>'
+          : "<span></span>";
+        h +=
+          '<button type="button" class="btn done-btn" aria-pressed="false">Mark chapter complete</button>';
+        h += next
+          ? '<a class="btn" href="#' +
+          next.id +
+          '" style="text-decoration:none">Next &rarr;</a>'
+          : '<a class="btn" href="#glossary" style="text-decoration:none">Glossary &rarr;</a>';
+        nav.innerHTML = h;
+        c.appendChild(nav);
+        if (prev) {
+          var a = $("a:first-child", nav);
+          a.innerHTML = "&larr; Previous: " + prev.getAttribute("data-title");
+        }
+        if (next) {
+          var b = $("a:last-child", nav);
+          b.innerHTML =
+            "Next: " + next.getAttribute("data-title") + " &rarr;";
+        }
+        $(".done-btn", nav).addEventListener("click", function () {
+          done[c.id] = !done[c.id];
+          store.set(KEY + "done", done);
+          refreshProgress();
+        });
+      });
+      refreshProgress();
+
+      /* ---------- menu ---------- */
+      var burger = $("#burger");
+      function menu(open) {
+        document.body.classList.toggle("menu", open);
+        burger.setAttribute("aria-expanded", open ? "true" : "false");
+        burger.setAttribute(
+          "aria-label",
+          open ? "Close navigation menu" : "Open navigation menu",
+        );
+      }
+      burger.addEventListener("click", function () {
+        menu(!document.body.classList.contains("menu"));
+      });
+      $("#overlay").addEventListener("click", function () {
+        menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") menu(false);
+      });
+      $("#sidebar").addEventListener("click", function (e) {
+        if (
+          e.target.closest &&
+          e.target.closest("a") &&
+          window.innerWidth <= 980
+        )
+          menu(false);
+      });
+
+      /* ---------- scroll: progress, active, to-top ---------- */
+      var totop = $("#totop");
+      totop.addEventListener("click", function () {
+        window.scrollTo({ top: 0 });
+      });
+      var ticking = false;
+      function onScroll() {
+        var h = document.documentElement,
+          max = h.scrollHeight - h.clientHeight;
+        var p = max > 0 ? (100 * h.scrollTop) / max : 0;
+        var bar = $("#progress");
+        bar.style.width = p + "%";
+        bar.setAttribute("aria-valuenow", Math.round(p));
+        totop.style.display = h.scrollTop > 600 ? "block" : "none";
+        var cur = null;
+        for (var i = 0; i < chapters.length; i++) {
+          if (chapters[i].getBoundingClientRect().top < 140)
+            cur = chapters[i].id;
+        }
+        Object.keys(linkFor).forEach(function (k) {
+          linkFor[k].classList.toggle("active", k === cur);
+        });
+        ticking = false;
+      }
+      window.addEventListener(
+        "scroll",
+        function () {
+          if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(onScroll);
+          }
+        },
+        { passive: true },
+      );
+      onScroll();
+
+      /* ---------- diagram tooltips ---------- */
+      document.addEventListener("click", function (e) {
+        var t = e.target.closest ? e.target.closest("[data-tip]") : null;
+        if (!t) return;
+        var fig = t.closest("figure");
+        var tip = fig && $(".tip", fig);
+        if (!tip) return;
+        tip.innerHTML = "<b></b> <span></span>";
+        $("b", tip).textContent = (t.getAttribute("data-name") || "") + ": ";
+        $("span", tip).textContent = t.getAttribute("data-tip");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (
+          (e.key === "Enter" || e.key === " ") &&
+          e.target.getAttribute &&
+          e.target.getAttribute("data-tip")
+        ) {
+          e.preventDefault();
+          e.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        }
+      });
+
+      /* ---------- search ---------- */
+      (function () {
+        var idx = [];
+        chapters.forEach(function (c) {
+          var secTitle = c.getAttribute("data-title");
+          var kids = $$("h4,h5,p,li,td,dt,dd", c);
+          var curH = secTitle;
+          kids.forEach(function (k) {
+            if (k.tagName === "H4" || k.tagName === "H5") {
+              curH = k.textContent;
+            }
+            idx.push({
+              id: c.id,
+              sec: secTitle,
+              h: curH,
+              t: k.textContent.replace(/\s+/g, " "),
+              k: k,
+            });
+          });
+        });
+        if (window.GLOSS) {
+          window.GLOSS.forEach(function (g) {
+            idx.push({
+              id: "glossary",
+              sec: "Glossary",
+              h: g[0],
+              t: g[0] + " " + g[1],
+            });
+          });
+        }
+        var inp = $("#search"),
+          res = $("#results");
+        function run() {
+          var v = inp.value.trim().toLowerCase();
+          if (v.length < 2) {
+            res.style.display = "none";
+            res.innerHTML = "";
+            return;
+          }
+          var seen = {},
+            out = [];
+          for (var i = 0; i < idx.length && out.length < 12; i++) {
+            var it = idx[i],
+              lt = it.t.toLowerCase(),
+              p = lt.indexOf(v);
+            if (p < 0) continue;
+            var key = it.id + "|" + it.h;
+            if (seen[key]) continue;
+            seen[key] = 1;
+            var s = Math.max(0, p - 40),
+              snip = it.t.substr(s, 110);
+            out.push({
+              id: it.id,
+              sec: it.sec,
+              h: it.h,
+              snip: (s > 0 ? "..." : "") + snip + "...",
+            });
+          }
+          res.innerHTML = "";
+          if (!out.length) {
+            res.innerHTML =
+              '<a href="#" onclick="return false">No matches</a>';
+            res.style.display = "block";
+            return;
+          }
+          out.forEach(function (o) {
+            var a = document.createElement("a");
+            a.href = "#" + o.id;
+            var b = document.createElement("b");
+            b.textContent = o.sec + " › " + o.h.substr(0, 60);
+            a.appendChild(b);
+            a.appendChild(document.createTextNode(o.snip));
+            res.appendChild(a);
+          });
+          res.style.display = "block";
+        }
+        inp.addEventListener("input", run);
+        res.addEventListener("click", function () {
+          if (window.innerWidth <= 980) menu(false);
+        });
+      })();
+
+      /* ---------- revision checklist persistence ---------- */
+      $$("input[data-rev]").forEach(function (cb) {
+        var k = KEY + "rev_" + cb.getAttribute("data-rev");
+        cb.checked = store.get(k, false);
+        cb.addEventListener("change", function () {
+          store.set(k, cb.checked);
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
